@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <script src="../shared-controls.js?v=github-pages"></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ElderCare 家庭提醒屏</title>
+  <style>
+    :root{--ink:#1d1d1f;--muted:#6e6e73;--line:rgba(29,29,31,.1);--cream:#fbf7ef;--sage:#7b8466;--sage-dark:#536044;--blue:#007aff;--green:#34c759;--shadow:0 24px 70px rgba(67,76,57,.13);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI","Microsoft YaHei",sans-serif}
+    *{box-sizing:border-box;overflow-wrap:anywhere}body{margin:0;min-height:100vh;color:var(--ink);background:linear-gradient(180deg,#fffaf2,#eef5fb);padding:24px}
+    .screen{min-height:calc(100vh - 48px);display:grid;grid-template-rows:auto 1fr;gap:22px;width:min(1280px,100%);margin:0 auto}h1,h2,h3,p{margin:0}
+    header{display:grid;grid-template-columns:1fr auto;gap:24px;align-items:center;padding:22px 26px;border-radius:32px;background:rgba(255,255,255,.76);border:1px solid rgba(255,255,255,.72);box-shadow:var(--shadow);backdrop-filter:blur(24px)}
+    h1{font-size:clamp(38px,6vw,72px);line-height:1;letter-spacing:0}.sub{color:var(--muted);font-size:clamp(18px,2vw,24px);line-height:1.45;margin-top:8px}.clock{text-align:right}.clock strong{font-size:clamp(44px,8vw,90px);line-height:.9}.clock span{display:block;color:var(--sage-dark);font-size:20px;font-weight:800;margin-top:10px}
+    .main{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:22px}.panel{min-width:0;border-radius:32px;background:rgba(255,255,255,.76);border:1px solid rgba(255,255,255,.74);box-shadow:var(--shadow);backdrop-filter:blur(24px);padding:24px}.now-card{height:100%;min-height:620px;display:grid;grid-template-rows:auto 1fr auto;gap:24px;background:linear-gradient(145deg,#fff,#fbf7ef)}
+    .label{color:var(--sage-dark);font-size:22px;font-weight:900}.next-time{font-size:clamp(60px,10vw,136px);line-height:.9;color:var(--sage-dark);margin-top:16px;min-height:1em}.dose-title{font-size:clamp(32px,5vw,64px);line-height:1.05;margin-top:16px;min-height:2.1em}.dose-note{font-size:clamp(20px,2.4vw,30px);color:var(--muted);line-height:1.4;margin-top:12px;max-width:760px;max-height:6.2em;overflow:auto}
+    .action-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}button{border:0;border-radius:999px;min-height:70px;font:inherit;font-size:22px;font-weight:900;cursor:pointer}.primary{background:var(--blue);color:#fff}.secondary{background:rgba(255,255,255,.88);border:1px solid var(--line);color:var(--ink)}
+    .side{display:grid;gap:18px}.mini h2{font-size:24px;margin-bottom:14px}.timeline{display:grid;gap:10px;max-height:430px;overflow:auto}.item{min-height:82px;display:grid;grid-template-columns:minmax(70px,92px) minmax(0,1fr);gap:12px;align-items:center;padding:14px;border-radius:22px;background:rgba(251,247,239,.78);border:1px solid var(--line)}.item strong{font-size:21px;color:var(--sage-dark)}.item p{color:var(--muted);font-size:15px;margin-top:3px}.status{min-height:110px;padding:18px;border-radius:24px;background:#fff;border:1px solid var(--line)}.status strong{display:block;font-size:32px;margin-bottom:4px}.status p{color:var(--muted)}
+    .empty{display:grid;place-items:center;text-align:center;min-height:420px}.empty h2{font-size:clamp(36px,6vw,70px);line-height:1}.empty p{color:var(--muted);font-size:22px;margin-top:14px;max-width:680px}
+    @media(max-width:900px){body{padding:18px}.screen{min-height:auto}header,.main{grid-template-columns:1fr}.clock{text-align:left}.action-row{grid-template-columns:1fr}.next-time{font-size:76px}.now-card{min-height:auto}}
+  </style>
+</head>
+<body>
+  <main class="screen">
+    <header>
+      <div><h1 id="headline">ElderCare 家庭屏</h1><p class="sub" id="subtitle">等待监护人或医生同步医嘱。</p></div>
+      <div class="clock"><strong id="timeNow">--:--</strong><span id="syncState">等待同步</span></div>
+    </header>
+    <section class="main" id="content"></section>
+  </main>
+  <script>
+    const API = "http://127.0.0.1:8020";
+    function esc(v){return String(v ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+    function en(){return (localStorage.getItem("eldercare_lang")||"zh")==="en";}
+    function t(zh,enText){return en()?enText:zh;}
+    function statusText(status){const map={"待执行":"Pending","需确认":"Needs review","照护事项":"Care task","已完成":"Completed","已延后":"Delayed"};return en()?(map[status]||status):status;}
+    function tick(){timeNow.textContent=new Date().toLocaleTimeString(en()?"en-US":"zh-CN",{hour:"2-digit",minute:"2-digit",hour12:false});}
+    function nextTask(tasks){return (tasks||[]).find(t=>!["已完成","已延后"].includes(t.status)) || (tasks||[])[0];}
+    async function sendEvent(action,index){await fetch(`${API}/api/task-event`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action,task_index:index})}); load();}
+    function renderEmpty(){content.innerHTML=`<article class="panel empty"><div><h2>${t("暂无今日医嘱","No orders for today")}</h2><p>${t("上传处方或由医生端发布医嘱后，这里会自动显示下一次服药提醒。","After a prescription is uploaded or a doctor publishes an order, the next reminder appears here.")}</p></div></article>`;}
+    function render(state){
+      if(!state.has_data || !state.tasks.length){headline.textContent=t("ElderCare 家庭屏","ElderCare Home Display");subtitle.textContent=t("等待监护人或医生同步医嘱。","Waiting for a guardian or doctor to sync an order.");syncState.textContent=t("等待同步","Waiting");renderEmpty();return;}
+      headline.textContent=t("今日服药提醒","Today’s reminders");subtitle.textContent=state.summary || t("已同步最新医嘱任务。","Latest order tasks synced.");syncState.textContent=t("已同步","Synced");
+      const task=nextTask(state.tasks); const index=state.tasks.indexOf(task);
+      content.innerHTML=`<article class="panel now-card"><div><div class="label">${t("下一次提醒","Next reminder")}</div><div class="next-time">${esc(task.time||t("待定","Pending"))}</div><h2 class="dose-title">${esc(task.title||t("待确认任务","Review task"))}</h2><p class="dose-note">${esc(task.detail||t("请核对原始医嘱。","Please check the original order."))}</p></div><div></div><div class="action-row"><button class="primary" id="takenBtn">${t("我已完成","Done")}</button><button class="secondary" id="delayBtn">${t("稍后提醒","Remind later")}</button></div></article><aside class="side"><div class="panel mini"><h2>${t("今日安排","Today’s schedule")}</h2><div class="timeline">${state.tasks.map((taskItem)=>`<div class="item"><strong>${esc(taskItem.time||t("待定","Pending"))}</strong><div><b>${esc(taskItem.title||t("任务","Task"))}</b><p>${esc(statusText(taskItem.status||"待执行"))}</p></div></div>`).join("")}</div></div><div class="panel mini"><h2>${t("状态","Status")}</h2><div class="status"><strong>${esc(state.tasks.filter(t=>["已完成","Completed"].includes(t.status)).length)}/${esc(state.tasks.length)}</strong><p>${t("已完成任务","Completed tasks")}</p></div></div></aside>`;
+      takenBtn.onclick=()=>sendEvent("taken",index); delayBtn.onclick=()=>sendEvent("delayed",index);
+    }
+    async function load(){const lang=localStorage.getItem("eldercare_lang")||"zh"; const res=await fetch(`${API}/api/state?lang=${encodeURIComponent(lang)}`); const data=await res.json(); render(data.state);}
+    tick(); setInterval(tick,1000); load(); setInterval(load,10000);
+    window.addEventListener("eldercare:language-change", load);
+  </script>
+</body>
+</html>

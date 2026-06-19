@@ -1,0 +1,513 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <script src="../shared-controls.js?v=github-pages"></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ElderCare 设备端</title>
+  <style>
+    :root {
+      --ink: #1d1d1f;
+      --muted: #6e6e73;
+      --line: rgba(29, 29, 31, .1);
+      --sage: #7b8466;
+      --sage-dark: #536044;
+      --blue: #007aff;
+      --green: #34c759;
+      --amber: #ffb340;
+      --red: #ff3b30;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", "Microsoft YaHei", sans-serif;
+    }
+
+    * { box-sizing: border-box; overflow-wrap: anywhere; }
+    html, body { width: 100%; min-height: 100%; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      color: var(--ink);
+      background: #f6f1e7;
+    }
+
+    h1, p { margin: 0; }
+
+    .screen {
+      width: min(100vw, calc(100vh * 1.55));
+      height: min(100vh, calc(100vw / 1.55));
+      aspect-ratio: 1.55 / 1;
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: clamp(14px, 4vw, 26px);
+      padding: clamp(12px, 3.4vw, 22px);
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr) auto auto;
+      gap: clamp(7px, 2vw, 12px);
+      overflow: hidden;
+    }
+
+    .top {
+      min-height: 0;
+      color: var(--sage-dark);
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .clock {
+      font-size: clamp(18px, 4.4vw, 28px);
+      font-weight: 900;
+      line-height: 1.1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .status {
+      max-width: 38vw;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(123, 132, 102, .12);
+      border: 1px solid rgba(123, 132, 102, .18);
+      font-size: clamp(12px, 2.4vw, 16px);
+      font-weight: 800;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .status.standby {
+      color: #7a4b00;
+      background: rgba(255, 179, 64, .18);
+      border-color: rgba(255, 179, 64, .32);
+    }
+    .status.ready {
+      color: #176b31;
+      background: rgba(52, 199, 89, .16);
+      border-color: rgba(52, 199, 89, .3);
+    }
+    .status.missed {
+      color: #a4241c;
+      background: rgba(255, 59, 48, .14);
+      border-color: rgba(255, 59, 48, .28);
+    }
+    .status.done {
+      color: var(--sage-dark);
+      background: rgba(123, 132, 102, .12);
+      border-color: rgba(123, 132, 102, .18);
+    }
+
+    .task-card {
+      min-height: 0;
+      display: grid;
+      place-items: center;
+      padding: clamp(6px, 1.8vw, 12px);
+      overflow: hidden;
+    }
+
+    .copy {
+      width: 100%;
+      max-height: 100%;
+      min-height: 0;
+      display: grid;
+      grid-template-rows: auto auto auto;
+      align-content: center;
+      justify-items: center;
+      gap: clamp(6px, 1.8vw, 10px);
+      overflow: hidden;
+      text-align: center;
+    }
+
+    .prompt {
+      color: var(--sage-dark);
+      font-size: clamp(16px, 3.4vw, 22px);
+      font-weight: 900;
+      line-height: 1.1;
+    }
+
+    h1 {
+      width: 100%;
+      font-size: var(--title-size, clamp(36px, 9.5vw, 64px));
+      line-height: 1.12;
+      letter-spacing: 0;
+      max-height: 2.24em;
+      overflow: hidden;
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+      word-break: break-word;
+    }
+
+    .detail {
+      width: min(100%, 96%);
+      margin: 0 auto;
+      min-height: 0;
+      color: var(--muted);
+      font-size: clamp(15px, 3.8vw, 22px);
+      line-height: 1.3;
+      max-height: clamp(56px, 18vh, 112px);
+      overflow: auto;
+      padding-right: 6px;
+    }
+
+    .actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: clamp(8px, 2.4vw, 12px);
+    }
+
+    .progress {
+      display: grid;
+      grid-template-columns: repeat(var(--progress-cols, 1), minmax(12px, 1fr));
+      gap: clamp(6px, 1.8vw, 10px);
+      align-items: center;
+      min-height: clamp(10px, 2.8vw, 16px);
+      max-height: clamp(24px, 8vh, 58px);
+      overflow: hidden;
+    }
+
+    .progress-block {
+      height: clamp(7px, 2.1vw, 12px);
+      border-radius: 999px;
+      background: rgba(123, 132, 102, .24);
+      box-shadow: inset 0 0 0 1px rgba(83, 96, 68, .08);
+    }
+
+    .progress-block.done { background: var(--green); }
+    .progress-block.standby { background: var(--amber); }
+    .progress-block.ready { background: var(--green); }
+    .progress-block.missed { background: var(--red); }
+
+    button {
+      min-width: 0;
+      min-height: clamp(46px, 12vw, 64px);
+      border: 0;
+      border-radius: 999px;
+      padding: 0 10px;
+      font: inherit;
+      font-size: clamp(18px, 4.4vw, 25px);
+      font-weight: 900;
+      cursor: pointer;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    button:disabled { cursor: not-allowed; opacity: .42; }
+    .primary { color: #fff; background: var(--blue); }
+    .secondary { color: var(--ink); background: #fff; border: 1px solid var(--line); }
+  </style>
+</head>
+<body>
+  <main class="screen" aria-label="设备屏幕">
+    <header class="top">
+      <div class="clock" id="liveClock">--:--</div>
+      <div class="status" id="screenStatus">待同步</div>
+    </header>
+
+    <section class="task-card">
+      <div class="copy">
+        <p class="prompt" id="screenLabel">现在要做</p>
+        <h1 id="doseTitle">暂无任务</h1>
+        <p class="detail" id="doseText">等待医嘱同步。</p>
+      </div>
+    </section>
+
+    <div class="actions">
+      <button class="primary" id="doneBtn">已完成</button>
+      <button class="secondary" id="snoozeBtn">稍后提醒</button>
+    </div>
+
+    <div class="progress" id="progressBar" aria-label="今日任务进度"></div>
+  </main>
+
+  <script>
+    const API = "http://127.0.0.1:8020";
+    let currentIndex = null;
+    let resizeTimer = null;
+    let activeClock = { mode: "real", time: "" };
+
+    function updateClock() {
+      if (activeClock.mode === "simulated" && activeClock.time) {
+        liveClock.textContent = activeClock.time;
+        return;
+      }
+      liveClock.textContent = new Intl.DateTimeFormat("zh-CN", {
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: false
+      }).format(new Date());
+    }
+
+    function fitTitle() {
+      const textLength = Array.from(doseTitle.textContent.trim()).length;
+      const widthSize = Math.min(64, Math.max(36, window.innerWidth * 0.095));
+      const lengthLimit = textLength > 18 ? 36 : textLength > 14 ? 42 : textLength > 10 ? 50 : 64;
+      doseTitle.style.setProperty("--title-size", `${Math.min(widthSize, lengthLimit)}px`);
+    }
+
+    function isDone(task) {
+      return ["已完成", "Completed"].includes(task?.status);
+    }
+
+    function isDelayed(task) {
+      return ["已延后", "Delayed"].includes(task?.status);
+    }
+
+    function dayMinute(date = new Date()) {
+      if (activeClock.mode === "simulated" && activeClock.time) {
+        const simulated = minuteFromHHMM(activeClock.time);
+        if (simulated !== null) return simulated;
+      }
+      return date.getHours() * 60 + date.getMinutes();
+    }
+
+    function parseClockText(text) {
+      const value = String(text || "");
+      const colon = value.match(/(\d{1,2})[:：](\d{1,2})/);
+      if (colon) return Math.min(1439, Number(colon[1]) * 60 + Number(colon[2]));
+      const point = value.match(/(\d{1,2})\s*[点時时](半|(\d{1,2})分?)?/);
+      if (!point) return null;
+      return Math.min(1439, Number(point[1]) * 60 + (point[2] === "半" ? 30 : Number(point[3] || 0)));
+    }
+
+    function minuteFromHHMM(value) {
+      const match = String(value || "").match(/^(\d{1,2}):(\d{2})$/);
+      if (!match) return null;
+      return Math.min(1439, Number(match[1]) * 60 + Number(match[2]));
+    }
+
+    function windowFromConfig(label, windows) {
+      const text = String(label || "").toLowerCase();
+      const list = Array.isArray(windows) ? windows : [];
+      const found = list.find((item) => {
+        const itemLabel = String(item.label || "").toLowerCase();
+        const itemKey = String(item.key || "").toLowerCase();
+        if (itemLabel && text.includes(itemLabel)) return true;
+        if (/早餐前|早饭前|before breakfast/.test(text)) return itemKey.includes("before_breakfast") || itemLabel.includes("早餐前") || itemLabel.includes("早饭前") || itemLabel.includes("空腹");
+        if (/早餐后|早饭后|after breakfast/.test(text)) return itemKey.includes("after_breakfast") || itemLabel.includes("早餐后") || itemLabel.includes("早饭后");
+        if (/早上|早晨|上午|morning/.test(text)) return itemKey.includes("morning") || itemLabel.includes("早上") || itemLabel.includes("上午");
+        if (/午餐前|午饭前|before lunch/.test(text)) return itemKey.includes("before_lunch") || itemLabel.includes("午餐前") || itemLabel.includes("午饭前");
+        if (/午餐后|午饭后|after lunch/.test(text)) return itemKey.includes("after_lunch") || itemLabel.includes("午餐后") || itemLabel.includes("午饭后");
+        if (/中午|午餐|午饭|noon|lunch/.test(text)) return itemKey === "noon" || itemLabel.includes("中午");
+        if (/下午|afternoon/.test(text)) return itemKey.includes("afternoon") || itemLabel.includes("下午");
+        if (/晚餐前|晚饭前|before dinner/.test(text)) return itemKey.includes("before_dinner") || itemLabel.includes("晚餐前") || itemLabel.includes("晚饭前");
+        if (/晚饭后|晚餐后|after dinner/.test(text)) return itemKey.includes("after_dinner") || itemLabel.includes("晚饭后") || itemLabel.includes("晚餐后");
+        if (/睡前|bedtime|before bed/.test(text)) return itemKey.includes("bed") || itemLabel.includes("睡前");
+        if (/晚上|晚间|夜间|evening|night/.test(text)) return itemKey.includes("evening") || itemKey.includes("night") || itemLabel.includes("晚上");
+        return false;
+      });
+      if (!found) return null;
+      const start = minuteFromHHMM(found.start);
+      const end = minuteFromHHMM(found.end);
+      if (start === null || end === null) return null;
+      return { key: found.key, label: found.label, start, end, dateBased: false };
+    }
+
+    function taskWindow(task, windows = []) {
+      const timeText = String(task?.time || "").toLowerCase();
+      const text = `${task?.time || ""} ${task?.title || ""} ${task?.detail || ""}`.toLowerCase();
+      const explicit = parseClockText(timeText);
+      if (explicit !== null) return { start: Math.max(0, explicit - 30), end: Math.min(1439, explicit + 60), dateBased: false };
+      if (/7天后|七天后|复诊|follow-up|refill|补药|每天|每日|daily|全天|anytime/.test(timeText)) return { start: 0, end: 1439, dateBased: true };
+      const configured = windowFromConfig(timeText, windows);
+      if (configured) return configured;
+      return { start: 0, end: 1439, dateBased: true };
+    }
+
+    function isDeviceTask(task, windows = []) {
+      const timeText = String(task?.time || "").toLowerCase();
+      const text = `${task?.time || ""} ${task?.title || ""} ${task?.detail || ""}`.toLowerCase();
+      const executable = /服用|用药|吃药|药|测|监测|血糖|散步|运动|walk|exercise|take|medication|glucose/.test(text);
+      if (/7天后|七天后|复诊|follow-up|refill|补药/.test(text)) return false;
+      if (/每天|每日|daily|全天|anytime/.test(timeText)) return false;
+      if (!executable && /联系医生|急救|低血糖症状|safety|doctor/.test(text)) return false;
+      if (/少糖|控制主食|饮食|drink|diet|原则|注意事项/.test(text) && !/早餐|午餐|晚餐|饭后|散步|运动/.test(text)) return false;
+      const window = taskWindow(task, windows);
+      if (window.dateBased) return false;
+      return executable;
+    }
+
+    function deviceTasks(tasks, windows = []) {
+      return (tasks || []).map((task, index) => ({ task, index })).filter((item) => isDeviceTask(item.task, windows));
+    }
+
+    function isMissed(task, windows = [], now = dayMinute()) {
+      const window = taskWindow(task, windows);
+      return !isDone(task) && (isDelayed(task) || (!window.dateBased && now > window.end));
+    }
+
+    function selectTask(tasks, windows = [], now = dayMinute()) {
+      const list = deviceTasks(tasks, windows).map((item) => ({ ...item, window: taskWindow(item.task, windows) }))
+        .filter((item) => !isDone(item.task) && !isDelayed(item.task));
+      if (!list.length) return { task: null, index: null, mode: "done" };
+
+      const active = list.filter((item) => !item.window.dateBased && item.window.start <= now && now <= item.window.end)
+        .sort((a, b) => a.window.end - b.window.end)[0];
+      if (active) return { ...active, mode: "now" };
+
+      const future = list.filter((item) => !item.window.dateBased && item.window.start > now)
+        .sort((a, b) => a.window.start - b.window.start)[0];
+      if (future) return { ...future, mode: "next" };
+
+      const overdue = list.filter((item) => !item.window.dateBased && now > item.window.end)
+        .sort((a, b) => b.window.end - a.window.end)[0];
+      if (overdue) return { ...overdue, mode: "missed" };
+
+      const fallback = list.find((item) => item.window.dateBased) || list[0];
+      return { ...fallback, mode: "next" };
+    }
+
+    function taskLightMode(task, windows = [], now = dayMinute()) {
+      if (isDone(task)) return "done";
+      if (isMissed(task, windows, now)) return "missed";
+      const window = taskWindow(task, windows);
+      if (!window.dateBased && window.start <= now && now <= window.end) return "ready";
+      if (!window.dateBased && now < window.start) return "standby";
+      return "";
+    }
+
+    function progressColumns(count) {
+      if (count <= 0) return 1;
+      if (count <= 8) return count;
+      if (count <= 12) return 6;
+      if (count <= 18) return 9;
+      return 10;
+    }
+
+    function renderProgress(tasks, windows = []) {
+      const list = deviceTasks(Array.isArray(tasks) ? tasks : [], windows).map((item) => item.task);
+      progressBar.style.setProperty("--progress-cols", String(progressColumns(list.length)));
+      if (!list.length) {
+        progressBar.innerHTML = '<span class="progress-block"></span>';
+        return;
+      }
+      progressBar.innerHTML = list.map((task) => {
+        const cls = taskLightMode(task, windows);
+        return `<span class="progress-block ${cls}" aria-hidden="true"></span>`;
+      }).join("");
+    }
+
+    function setStatusMode(mode) {
+      screenStatus.classList.remove("standby", "ready", "missed", "done");
+      if (mode) screenStatus.classList.add(mode);
+    }
+
+    async function event(action) {
+      if (currentIndex === null) return;
+      await fetch(`${API}/api/task-event`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action, task_index: currentIndex })
+      });
+      load();
+    }
+
+    function render(state) {
+      const lang = localStorage.getItem("eldercare_lang") || "zh";
+      const en = lang === "en";
+      const windows = state.time_windows || [];
+      activeClock = state.test_clock || { mode: "real", time: "" };
+      updateClock();
+      if (!state.has_data || !state.tasks.length) {
+        screenLabel.textContent = en ? "Now" : "现在要做";
+        screenStatus.textContent = en ? "Waiting" : "待同步";
+        setStatusMode("done");
+        doseTitle.textContent = en ? "No task" : "暂无任务";
+        doseText.textContent = en ? "Waiting for the care plan to sync." : "等待医嘱同步。";
+        doneBtn.textContent = en ? "Done" : "已完成";
+        snoozeBtn.textContent = en ? "Remind later" : "稍后提醒";
+        doneBtn.disabled = true;
+        snoozeBtn.disabled = true;
+        currentIndex = null;
+        renderProgress([], windows);
+        requestAnimationFrame(fitTitle);
+        return;
+      }
+
+      const visibleTasks = deviceTasks(state.tasks, windows);
+      if (!visibleTasks.length) {
+        screenLabel.textContent = en ? "Today" : "今日任务";
+        screenStatus.textContent = en ? "No timed tasks" : "暂无定时任务";
+        setStatusMode("done");
+        doseTitle.textContent = en ? "No timed task" : "暂无定时任务";
+        doseText.textContent = en
+          ? "Only timed medication, monitoring, or activity tasks appear on this device."
+          : "设备端只显示今天分时段要执行的用药、监测或活动任务。";
+        doneBtn.textContent = en ? "Done" : "已完成";
+        snoozeBtn.textContent = en ? "Remind later" : "稍后提醒";
+        doneBtn.disabled = true;
+        snoozeBtn.disabled = true;
+        currentIndex = null;
+        renderProgress([], windows);
+        requestAnimationFrame(fitTitle);
+        return;
+      }
+
+      const selected = selectTask(state.tasks, windows);
+      if (!selected.task) {
+        screenLabel.textContent = en ? "Today" : "今日进度";
+        screenStatus.textContent = en ? "Done" : "已处理";
+        setStatusMode("done");
+        doseTitle.textContent = en ? "No current task" : "当前无待做任务";
+        doseText.textContent = en
+          ? "All timed tasks for this device have been handled or postponed."
+          : "今天设备端的分时段任务已完成或已稍后提醒。";
+        doneBtn.textContent = en ? "Done" : "已完成";
+        snoozeBtn.textContent = en ? "Remind later" : "稍后提醒";
+        doneBtn.disabled = true;
+        snoozeBtn.disabled = true;
+        currentIndex = null;
+        renderProgress(state.tasks, windows);
+        requestAnimationFrame(fitTitle);
+        return;
+      }
+      const task = selected.task;
+      currentIndex = selected.index;
+      renderProgress(state.tasks, windows);
+      const mode = taskLightMode(task, windows);
+      const taskWindowValue = taskWindow(task, windows);
+      screenLabel.textContent = mode === "missed"
+        ? (en ? "Missed" : "已错过")
+        : mode === "standby"
+          ? (en ? "Standby" : "待命中")
+          : (en ? "Start now" : "开始做");
+      screenStatus.textContent = mode === "standby"
+        ? (en ? `Standby · ${taskWindowValue.label || task.time || "Next"}` : `待命 · ${taskWindowValue.label || task.time || "下一项"}`)
+        : mode === "ready"
+          ? (en ? "Green light" : "绿灯")
+          : mode === "missed"
+            ? (en ? "Missed" : "已过时")
+            : (taskWindowValue.label || task.time || (en ? "Pending" : "待定"));
+      setStatusMode(mode);
+      doseTitle.textContent = task.title || (en ? "Review task" : "待确认任务");
+      doseText.textContent = task.detail || (en ? "Please check the original order before acting." : "请核对原始医嘱后再执行。");
+      doneBtn.textContent = en ? "Done" : "已完成";
+      snoozeBtn.textContent = en ? "Remind later" : "稍后提醒";
+      doneBtn.disabled = mode === "standby";
+      snoozeBtn.disabled = false;
+      requestAnimationFrame(fitTitle);
+    }
+
+    async function load() {
+      const lang = localStorage.getItem("eldercare_lang") || "zh";
+      const res = await fetch(`${API}/api/state?lang=${encodeURIComponent(lang)}`);
+      const data = await res.json();
+      if (data.ok) render(data.state);
+    }
+
+    doneBtn.onclick = () => event("taken");
+    snoozeBtn.onclick = () => event("delayed");
+    updateClock();
+    setInterval(updateClock, 1000);
+    window.addEventListener("resize", () => {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(fitTitle, 80);
+    });
+    load();
+    setInterval(load, 10000);
+    window.addEventListener("storage", load);
+    window.addEventListener("eldercare:language-change", load);
+  </script>
+</body>
+</html>

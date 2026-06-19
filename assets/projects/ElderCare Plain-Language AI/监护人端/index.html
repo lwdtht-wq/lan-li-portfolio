@@ -1,0 +1,853 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <script src="../shared-controls.js?v=github-pages"></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ElderCare 监护人端</title>
+  <style>
+    :root {
+      --ink: #1d1d1f;
+      --muted: #6e6e73;
+      --quiet: #8b8b90;
+      --line: rgba(29, 29, 31, .1);
+      --paper: rgba(255, 255, 255, .76);
+      --paper-strong: rgba(255, 255, 255, .94);
+      --cream: #fbf7ef;
+      --sage: #7b8466;
+      --sage-dark: #536044;
+      --blue: #007aff;
+      --green: #34c759;
+      --amber: #ff9f0a;
+      --red: #ff3b30;
+      --shadow: 0 24px 70px rgba(67, 76, 57, .13);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", "Microsoft YaHei", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    * { overflow-wrap: anywhere; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      background:
+        linear-gradient(135deg, rgba(123,132,102,.18), transparent 34%),
+        linear-gradient(180deg, #fffaf2 0%, #f5f7f3 56%, #eef5fb 100%);
+    }
+
+    .app {
+      width: min(1180px, calc(100% - 36px));
+      margin: 0 auto;
+      padding: 24px 0 40px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      margin-bottom: 26px;
+    }
+
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .mark {
+      width: 44px;
+      height: 44px;
+      border-radius: 15px;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(145deg, #fffaf0, #fff);
+      border: 1px solid rgba(82, 96, 69, .18);
+      box-shadow: inset 0 0 0 5px rgba(123, 132, 102, .1);
+      color: var(--sage-dark);
+      font-weight: 900;
+    }
+
+    h1, h2, h3, p { margin: 0; }
+    h1 { font-size: 24px; letter-spacing: 0; }
+    .caption { color: var(--muted); line-height: 1.5; }
+    .sync-pill {
+      padding: 9px 14px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.68);
+      border: 1px solid var(--line);
+      color: var(--sage-dark);
+      font-weight: 700;
+      backdrop-filter: blur(20px);
+      white-space: nowrap;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 380px;
+      gap: 22px;
+      align-items: start;
+    }
+
+    .primary-panel,
+    .side-panel,
+    .mini-panel {
+      background: var(--paper);
+      border: 1px solid rgba(255,255,255,.72);
+      border-radius: 30px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(24px);
+    }
+
+    .primary-panel { padding: clamp(22px, 3vw, 34px); min-width: 0; }
+    .side-panel { padding: 18px; display: grid; gap: 14px; min-width: 0; }
+    .mini-panel { padding: 16px; box-shadow: 0 16px 40px rgba(67,76,57,.08); }
+    .mini-panel h3 { font-size: 18px; line-height: 1.2; }
+
+    .hero-label { color: var(--sage-dark); font-weight: 800; margin-bottom: 12px; }
+    .hero-title {
+      font-size: clamp(26px, 2.5vw, 34px);
+      line-height: 1.18;
+      letter-spacing: 0;
+      max-width: 820px;
+      min-height: auto;
+    }
+    .hero-text {
+      font-size: 16px;
+      line-height: 1.55;
+      max-width: 760px;
+      min-height: 50px;
+      max-height: 96px;
+      margin-top: 14px;
+      overflow: auto;
+    }
+
+    .upload-strip {
+      margin-top: 30px;
+      padding: 18px;
+      border-radius: 24px;
+      background: var(--paper-strong);
+      border: 1px solid var(--line);
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 14px;
+      align-items: center;
+    }
+
+    .result-panel {
+      margin-top: 18px;
+      display: none;
+      gap: 12px;
+    }
+    .result-panel.visible { display: grid; }
+    .result-card {
+      padding: 16px;
+      border-radius: 22px;
+      background: rgba(255,255,255,.82);
+      border: 1px solid var(--line);
+      min-height: 128px;
+      max-height: 230px;
+      overflow: auto;
+    }
+    .result-card h3 { font-size: 18px; margin-bottom: 10px; }
+    .result-card ul { margin: 0; padding-left: 20px; color: var(--muted); line-height: 1.6; }
+    .uncertain {
+      border-color: rgba(255,159,10,.28);
+      background: rgba(255,159,10,.08);
+    }
+    .error-box {
+      display: none;
+      margin-top: 14px;
+      padding: 14px;
+      border-radius: 18px;
+      color: #9a1f17;
+      background: rgba(255,59,48,.1);
+      border: 1px solid rgba(255,59,48,.2);
+      line-height: 1.5;
+    }
+    .error-box.visible { display: block; }
+
+    .upload-title { font-size: 20px; font-weight: 800; }
+    .small { color: var(--muted); font-size: 14px; line-height: 1.45; margin-top: 4px; }
+    input[type=file] { position: absolute; inline-size: 1px; block-size: 1px; opacity: 0; }
+    button, .file-button {
+      border: 0;
+      min-height: 44px;
+      border-radius: 999px;
+      padding: 11px 17px;
+      font: inherit;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .primary { background: var(--blue); color: #fff; box-shadow: 0 14px 28px rgba(0,122,255,.22); }
+    .secondary { background: rgba(255,255,255,.86); color: var(--ink); border: 1px solid var(--line); }
+
+    .section-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: end;
+      gap: 12px;
+      margin: 30px 0 12px;
+    }
+    .section-title h2 { font-size: 22px; letter-spacing: 0; }
+    .section-title span { color: var(--muted); font-size: 14px; }
+
+    .task-list { display: grid; gap: 10px; max-height: 520px; overflow: auto; padding-right: 3px; }
+    .task {
+      display: grid;
+      grid-template-columns: minmax(72px, 92px) minmax(0, 1fr) minmax(96px, auto);
+      gap: 16px;
+      align-items: center;
+      padding: 16px;
+      border-radius: 24px;
+      background: rgba(255,255,255,.82);
+      border: 1px solid var(--line);
+      min-height: 104px;
+    }
+    .time { font-size: 20px; font-weight: 900; color: var(--sage-dark); }
+    .task h3 { font-size: 19px; margin-bottom: 4px; letter-spacing: 0; }
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 7px 10px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 800;
+      background: rgba(255,159,10,.14);
+      color: #8a5300;
+      border: 1px solid rgba(255,159,10,.22);
+      min-width: 86px;
+    }
+    .tag::before {
+      content: "";
+      width: 9px;
+      height: 9px;
+      border-radius: 999px;
+      background: var(--amber);
+      box-shadow: 0 0 0 3px rgba(255,159,10,.14);
+      flex: 0 0 auto;
+    }
+    .tag.pending { background: rgba(255,159,10,.14); color: #8a5300; border-color: rgba(255,159,10,.24); }
+    .tag.done { background: rgba(52,199,89,.14); color: #176b31; border-color: rgba(52,199,89,.24); }
+    .tag.done::before { background: var(--green); box-shadow: 0 0 0 3px rgba(52,199,89,.14); }
+    .tag.missed { background: rgba(255,59,48,.12); color: #a4241c; border-color: rgba(255,59,48,.24); }
+    .tag.missed::before { background: var(--red); box-shadow: 0 0 0 3px rgba(255,59,48,.14); }
+    .tag.wait { background: rgba(255,159,10,.16); color: #8a5300; }
+    .tag.care { background: rgba(0,122,255,.12); color: #0757a6; border-color: rgba(0,122,255,.2); }
+    .tag.care::before { background: var(--blue); box-shadow: 0 0 0 3px rgba(0,122,255,.12); }
+
+    .phone {
+      width: 100%;
+      height: 280px;
+      border-radius: 38px;
+      padding: 15px;
+      background: linear-gradient(145deg, #fffaf0, #f7f4ec);
+      border: 1px solid rgba(82,96,69,.18);
+      box-shadow: inset 0 -10px 28px rgba(82,96,69,.08);
+    }
+    .phone-screen {
+      height: 250px;
+      border-radius: 29px;
+      background: #fff;
+      border: 1px solid var(--line);
+      padding: 18px;
+      display: grid;
+      align-content: start;
+      gap: 14px;
+      overflow: hidden;
+    }
+    .phone-head { display: flex; justify-content: space-between; color: var(--sage-dark); font-weight: 900; }
+    .big-card { padding: 14px; border-radius: 20px; background: var(--cream); }
+    .big-card strong { display: block; font-size: 24px; margin-bottom: 4px; }
+    #phoneRows { display: grid; gap: 8px; max-height: 92px; overflow: auto; }
+    .phone-row { min-height: 42px; padding: 10px; border-radius: 16px; background: #f7f7f5; display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: center; gap: 10px; }
+
+    .metric-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .metric { min-height: 82px; padding: 12px; border-radius: 18px; background: rgba(251,247,239,.78); border: 1px solid var(--line); }
+    .metric strong { display: block; font-size: 24px; margin-bottom: 4px; }
+
+    .assistant-box { display: grid; gap: 10px; max-height: 250px; overflow: auto; }
+    .bubble { padding: 12px 14px; border-radius: 18px; line-height: 1.5; background: rgba(251,247,239,.86); }
+    .bubble.ai { background: rgba(0,122,255,.1); color: #063f7a; }
+    .input-row { display: flex; gap: 8px; }
+    .input-row input {
+      min-width: 0;
+      flex: 1;
+      min-height: 44px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      padding: 0 14px;
+      font: inherit;
+      background: rgba(255,255,255,.86);
+    }
+
+    .schedule-panel { display: grid; gap: 12px; }
+    #scheduleRows {
+      display: grid;
+      gap: 10px;
+      max-height: 360px;
+      overflow: auto;
+      padding-right: 2px;
+    }
+    .schedule-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 8px 10px;
+      align-items: start;
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: rgba(255,255,255,.66);
+    }
+    .schedule-row [data-field="label"] { font-weight: 800; color: var(--sage-dark); }
+    .schedule-times {
+      grid-column: 1 / -1;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 8px;
+    }
+    .time-field { display: grid; gap: 4px; }
+    .time-field span { color: var(--muted); font-size: 12px; font-weight: 700; }
+    .schedule-row input {
+      width: 100%;
+      min-width: 0;
+      min-height: 40px;
+      border-radius: 14px;
+      border: 1px solid var(--line);
+      padding: 0 10px;
+      font: inherit;
+      background: rgba(255,255,255,.86);
+    }
+    .schedule-row input[data-field="start"],
+    .schedule-row input[data-field="end"] {
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0;
+      text-align: center;
+    }
+    .schedule-actions { display: grid; grid-template-columns: auto minmax(0,1fr); gap: 8px; align-items: center; }
+    .schedule-actions button { min-height: 40px; padding: 8px 13px; }
+    .schedule-note { min-height: 20px; color: var(--muted); font-size: 13px; line-height: 1.35; }
+    .schedule-remove {
+      min-width: 40px;
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      padding: 0;
+      font-size: 18px;
+      font-weight: 900;
+      line-height: 1;
+    }
+    .schedule-add {
+      width: 100%;
+      border-radius: 16px;
+      min-height: 40px;
+      margin-top: 4px;
+    }
+
+    @media (max-width: 940px) {
+      .app { width: min(100% - 24px, 1180px); }
+      .layout { grid-template-columns: 1fr; }
+      .topbar { align-items: flex-start; flex-direction: column; }
+      .upload-strip, .task { grid-template-columns: 1fr; }
+      .hero-title { min-height: auto; }
+      .phone { height: auto; }
+      .phone-screen { height: auto; min-height: 360px; }
+      .sync-pill, .tag { width: fit-content; }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="mark">♡</div>
+        <div>
+          <h1>ElderCare 监护人端</h1>
+          <p class="caption">医嘱理解、提醒设置和执行反馈集中入口</p>
+        </div>
+      </div>
+      <div class="sync-pill">家庭设备已同步</div>
+    </header>
+
+    <section class="layout">
+      <div class="primary-panel">
+        <p class="hero-label">当前最重要</p>
+        <h2 class="hero-title" id="guardianHero">把一份医嘱，变成今天要做的事。</h2>
+        <p class="caption hero-text" id="guardianSummary">监护人只需要上传医生医嘱，系统会把专业表达简化成药物、时间、剂量、复诊和补药提醒。</p>
+
+        <div class="upload-strip" id="uploadState">
+          <div>
+            <div class="upload-title">上传医嘱或处方</div>
+            <p class="small">支持拍照、PDF 或电子处方。AI 会生成可执行任务。</p>
+          </div>
+          <label class="file-button primary" for="rxFile">选择文件</label>
+          <input id="rxFile" type="file" accept="image/*,.pdf,.doc,.docx">
+        </div>
+        <div class="error-box" id="errorBox"></div>
+        <section class="result-panel" id="resultPanel" aria-live="polite">
+          <article class="result-card">
+            <h3>AI 简化说明</h3>
+            <ul id="plainList"></ul>
+          </article>
+          <article class="result-card" id="uncertainCard">
+            <h3>需要人工确认</h3>
+            <ul id="uncertainList"></ul>
+          </article>
+        </section>
+
+        <div class="section-title">
+          <h2>今日任务</h2>
+          <span id="taskHint">按时间排序</span>
+        </div>
+        <div class="task-list" id="taskList"></div>
+      </div>
+
+      <aside class="side-panel">
+        <div class="phone" aria-label="监护人端手机界面预览">
+          <div class="phone-screen">
+            <div class="phone-head"><span>当前计划</span><span id="phoneSync">待同步</span></div>
+            <div class="big-card"><strong id="phoneNext">--</strong><p class="caption" id="phoneTask">等待医嘱同步</p></div>
+            <div id="phoneRows"></div>
+          </div>
+        </div>
+
+        <div class="mini-panel">
+          <h3>执行概览</h3>
+          <div class="metric-grid" style="margin-top:12px">
+            <div class="metric"><strong id="metricDone">0</strong><p class="small">已完成任务</p></div>
+            <div class="metric"><strong id="metricTotal">0</strong><p class="small">当前任务数</p></div>
+          </div>
+        </div>
+
+        <div class="mini-panel">
+          <h3>健康助手</h3>
+          <div class="assistant-box" style="margin-top:12px" id="chat">
+            <div class="bubble">上传医嘱后，我会结合当前任务回答照护问题。</div>
+            <div class="input-row">
+              <input id="chatInput" placeholder="询问药物或提醒">
+              <button class="secondary" id="sendBtn">发送</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="mini-panel schedule-panel">
+          <h3>作息时间段</h3>
+          <p class="small">设备端会按这里定义的时间段显示当前任务，过了结束时间还没完成才标红。</p>
+          <div id="scheduleRows"></div>
+          <button class="secondary schedule-add" id="addSchedule" type="button">添加时间段</button>
+          <div class="schedule-actions">
+            <button class="secondary" id="saveSchedule" type="button">保存时间段</button>
+            <span class="schedule-note" id="scheduleNote"></span>
+          </div>
+        </div>
+      </aside>
+    </section>
+  </main>
+
+  <script>
+    const rxFile = document.querySelector("#rxFile");
+    const uploadState = document.querySelector("#uploadState");
+    const taskList = document.querySelector("#taskList");
+    const taskHint = document.querySelector("#taskHint");
+    const resultPanel = document.querySelector("#resultPanel");
+    const plainList = document.querySelector("#plainList");
+    const uncertainList = document.querySelector("#uncertainList");
+    const uncertainCard = document.querySelector("#uncertainCard");
+    const errorBox = document.querySelector("#errorBox");
+    const guardianHero = document.querySelector("#guardianHero");
+    const guardianSummary = document.querySelector("#guardianSummary");
+    const scheduleRows = document.querySelector("#scheduleRows");
+    const addSchedule = document.querySelector("#addSchedule");
+    const saveSchedule = document.querySelector("#saveSchedule");
+    const scheduleNote = document.querySelector("#scheduleNote");
+
+    const API_URL = "http://127.0.0.1:8020/api/simplify-order";
+    const CHAT_API_URL = "http://127.0.0.1:8020/api/health-chat";
+    const STATE_API_URL = "http://127.0.0.1:8020/api/state";
+    const TIME_WINDOWS_API_URL = "http://127.0.0.1:8020/api/time-windows";
+    let lastState = null;
+
+    const TIME_WINDOW_LIBRARY = [
+      { key: "after_wake", label: "起床后", start: "06:00", end: "07:00", aliases: ["起床后", "醒后"] },
+      { key: "before_breakfast", label: "早餐前/空腹", start: "06:30", end: "08:30", aliases: ["早餐前", "早饭前", "空腹"] },
+      { key: "after_breakfast", label: "早餐后", start: "07:30", end: "09:30", aliases: ["早餐后", "早饭后"] },
+      { key: "morning", label: "上午", start: "09:00", end: "11:00", aliases: ["早上", "早晨", "上午"] },
+      { key: "before_lunch", label: "午餐前", start: "11:00", end: "12:00", aliases: ["午餐前", "午饭前"] },
+      { key: "after_lunch", label: "午餐后", start: "12:30", end: "14:00", aliases: ["午餐后", "午饭后"] },
+      { key: "afternoon", label: "下午", start: "14:00", end: "17:00", aliases: ["下午"] },
+      { key: "before_dinner", label: "晚餐前", start: "17:00", end: "18:00", aliases: ["晚餐前", "晚饭前"] },
+      { key: "after_dinner", label: "晚饭后", start: "18:30", end: "20:30", aliases: ["晚饭后", "晚餐后"] },
+      { key: "bedtime", label: "睡前", start: "21:00", end: "23:00", aliases: ["睡前", "每晚睡前"] },
+      { key: "night", label: "夜间", start: "23:00", end: "23:59", aliases: ["夜间", "晚上"] }
+    ];
+
+    function escapeHtml(value) {
+      return String(value ?? "").replace(/[&<>"']/g, (char) => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+      }[char]));
+    }
+
+    function isEnglish() {
+      return (localStorage.getItem("eldercare_lang") || "zh") === "en";
+    }
+
+    function t(zh, en) {
+      return isEnglish() ? en : zh;
+    }
+
+    const WINDOW_LABELS = {
+      after_wake: ["起床后", "After waking"],
+      before_breakfast: ["早餐前/空腹", "Before breakfast / fasting"],
+      after_breakfast: ["早餐后", "After breakfast"],
+      morning: ["上午", "Morning"],
+      before_lunch: ["午餐前", "Before lunch"],
+      after_lunch: ["午餐后", "After lunch"],
+      afternoon: ["下午", "Afternoon"],
+      before_dinner: ["晚餐前", "Before dinner"],
+      after_dinner: ["晚饭后", "After dinner"],
+      bedtime: ["睡前", "Bedtime"],
+      night: ["夜间", "Night"]
+    };
+
+    function displayWindowLabel(item) {
+      const pair = WINDOW_LABELS[item?.key];
+      if (!pair) return item?.label || t("自定义", "Custom");
+      return isEnglish() ? pair[1] : pair[0];
+    }
+
+    function statusText(status) {
+      const value = String(status || "");
+      const map = {
+        "待执行": "Pending",
+        "需确认": "Needs review",
+        "照护事项": "Care task",
+        "已完成": "Completed",
+        "已延后": "Delayed",
+        "未完成": "Missed"
+      };
+      if (isEnglish()) return map[value] || value;
+      const reverse = Object.fromEntries(Object.entries(map).map(([zh, en]) => [en, zh]));
+      return reverse[value] || value;
+    }
+
+    function statusClass(status) {
+      if (status === "需确认") return "wait";
+      if (["照护事项", "Care task"].includes(status)) return "care";
+      if (["已完成", "Completed"].includes(status)) return "done";
+      if (["未完成", "已错过", "Missed"].includes(status)) return "missed";
+      return "pending";
+    }
+
+    function renderList(target, items, emptyText) {
+      const list = Array.isArray(items) && items.length ? items : [emptyText];
+      target.innerHTML = list.map((item) => `<li>${escapeHtml(item)}</li>`).join("");
+    }
+
+    function renderTasks(tasks) {
+      if (!Array.isArray(tasks) || tasks.length === 0) {
+        taskList.innerHTML = `<article class="task"><div class="time">--</div><div><h3>${t("暂无任务", "No task")}</h3><p class="small">${t("上传处方或等待医生端发布医嘱后，这里会显示可执行任务。", "After a prescription is uploaded or a doctor publishes an order, actionable tasks appear here.")}</p></div><span class="tag wait">${t("待同步", "Waiting")}</span></article>`;
+        return;
+      }
+      taskList.innerHTML = tasks.map((task) => {
+        const status = taskDisplayStatus(task);
+        return `
+          <article class="task">
+            <div class="time">${escapeHtml(task.time || "待定")}</div>
+            <div><h3>${escapeHtml(task.title || "未命名任务")}</h3><p class="small">${escapeHtml(task.detail || "请核对医嘱原文。")}</p></div>
+            <span class="tag ${statusClass(status)}">${escapeHtml(statusText(status))}</span>
+          </article>
+        `;
+      }).join("");
+    }
+
+    function minuteFromHHMM(value) {
+      const match = String(value || "").match(/^(\d{1,2}):(\d{2})$/);
+      if (!match) return null;
+      return Math.min(1439, Number(match[1]) * 60 + Number(match[2]));
+    }
+
+    function currentMinute() {
+      const clock = lastState?.test_clock;
+      if (clock?.mode === "simulated" && clock.time) {
+        const simulated = minuteFromHHMM(clock.time);
+        if (simulated !== null) return simulated;
+      }
+      const now = new Date();
+      return now.getHours() * 60 + now.getMinutes();
+    }
+
+    function taskDisplayStatus(task) {
+      const status = task?.status || "待执行";
+      if (!["待执行", "Pending"].includes(status)) return status;
+      if (!isTimedDeviceTask(task)) return status;
+      const item = windowForTask(task, lastState?.time_windows || []);
+      const end = minuteFromHHMM(item?.end);
+      if (end !== null && currentMinute() > end) return isEnglish() ? "Missed" : "未完成";
+      return status;
+    }
+
+    function isTimedDeviceTask(task) {
+      const timeText = String(task?.time || "").trim();
+      const fullText = `${timeText} ${task?.title || ""} ${task?.detail || ""}`;
+      if (!timeText) return false;
+      if (/每天|每日|全天|anytime|daily|7天后|七天后|复诊|补药|refill|follow-up/i.test(timeText)) return false;
+      if (/复诊|补药|联系医生|急救/.test(fullText) && !/服用|用药|吃药|药|测|监测|血糖|散步|运动/.test(fullText)) return false;
+      return /服用|用药|吃药|药|测|监测|血糖|散步|运动|早餐|早饭|午餐|午饭|晚餐|晚饭|早上|上午|下午|晚上|夜间|睡前|空腹|\d{1,2}[:：点]/.test(fullText);
+    }
+
+    function normalizeWindowKey(text) {
+      return String(text || "").toLowerCase().replace(/[^a-z0-9\u4e00-\u9fa5]+/g, "_");
+    }
+
+    function windowForTask(task, existingWindows) {
+      const timeText = String(task?.time || "").trim();
+      const explicit = timeText.match(/(\d{1,2})[:：](\d{1,2})|(\d{1,2})\s*点/);
+      const existing = Array.isArray(existingWindows) ? existingWindows : [];
+      const existingByKey = new Map(existing.map((item) => [item.key, item]));
+
+      for (const item of TIME_WINDOW_LIBRARY) {
+        if (item.aliases.some((alias) => timeText.includes(alias))) {
+          return { ...item, ...(existingByKey.get(item.key) || {}) };
+        }
+      }
+
+      if (explicit) {
+        const hour = Number(explicit[1] || explicit[3] || 8);
+        const minute = Number(explicit[2] || 0);
+        const startHour = Math.max(0, hour);
+        const endHour = Math.min(23, hour + 1);
+        const label = timeText;
+        const key = `custom_${normalizeWindowKey(timeText)}`;
+        return existingByKey.get(key) || {
+          key,
+          label,
+          start: `${String(startHour).padStart(2, "0")}:${String(minute).padStart(2, "0")}`,
+          end: `${String(endHour).padStart(2, "0")}:${String(minute).padStart(2, "0")}`
+        };
+      }
+
+      return null;
+    }
+
+    function windowsUsedByTasks(tasks, existingWindows) {
+      const selected = [];
+      const seen = new Set();
+      (Array.isArray(tasks) ? tasks : []).forEach((task) => {
+        if (!isTimedDeviceTask(task)) return;
+        const item = windowForTask(task, existingWindows);
+        if (!item || seen.has(item.key)) return;
+        selected.push(item);
+        seen.add(item.key);
+      });
+      return selected;
+    }
+
+    function renderSchedule(windows) {
+      const list = Array.isArray(windows) ? windows : [];
+      if (!list.length) {
+        scheduleRows.innerHTML = `<div class="small">${t("当前医嘱里没有需要设备端按时间执行的任务。", "No timed device tasks in the current order.")}</div>`;
+        return;
+      }
+      scheduleRows.innerHTML = list.map((item) => `
+        <label class="schedule-row" data-key="${escapeHtml(item.key)}">
+          <input type="text" value="${escapeHtml(displayWindowLabel(item))}" data-field="label" aria-label="${t("时间段名称", "Window label")}">
+          <button type="button" class="secondary schedule-remove" data-action="remove" aria-label="${t("删除", "Remove")} ${escapeHtml(displayWindowLabel(item))}">×</button>
+          <div class="schedule-times">
+            <span class="time-field"><span>${t("开始", "Start")}</span><input type="text" inputmode="numeric" pattern="[0-9]{2}:[0-9]{2}" placeholder="07:00" value="${escapeHtml(item.start || "07:00")}" data-field="start" aria-label="${escapeHtml(displayWindowLabel(item))} ${t("开始时间", "start time")}"></span>
+            <span class="time-field"><span>${t("结束", "End")}</span><input type="text" inputmode="numeric" pattern="[0-9]{2}:[0-9]{2}" placeholder="09:00" value="${escapeHtml(item.end || "09:00")}" data-field="end" aria-label="${escapeHtml(displayWindowLabel(item))} ${t("结束时间", "end time")}"></span>
+          </div>
+        </label>
+      `).join("");
+    }
+
+    function newWindowKey(base) {
+      const raw = `${base || "time"}_${Date.now().toString(36)}`;
+      return raw.replace(/[^a-zA-Z0-9_]+/g, "_");
+    }
+
+    function addBlankSchedule() {
+      const current = [...scheduleRows.querySelectorAll(".schedule-row")].map((row) => ({
+        key: row.dataset.key,
+        label: row.querySelector('[data-field="label"]').value.trim(),
+        start: row.querySelector('[data-field="start"]').value,
+        end: row.querySelector('[data-field="end"]').value
+      }));
+      current.push({ key: newWindowKey("custom"), label: t("自定义", "Custom"), start: "08:00", end: "09:00" });
+      renderSchedule(current);
+    }
+
+    function normalizeTimeInput(value) {
+      const raw = String(value || "").trim();
+      const match = raw.match(/^(\d{1,2})[:：](\d{1,2})$/);
+      if (!match) return raw;
+      const hour = Math.min(23, Math.max(0, Number(match[1])));
+      const minute = Math.min(59, Math.max(0, Number(match[2])));
+      return `${String(hour).padStart(2, "0")}:${String(minute).padStart(2, "0")}`;
+    }
+
+    async function saveScheduleWindows() {
+      const rows = [...scheduleRows.querySelectorAll(".schedule-row")];
+      const timeWindows = rows.map((row) => ({
+        key: row.dataset.key,
+        label: row.querySelector('[data-field="label"]').value.trim(),
+        start: normalizeTimeInput(row.querySelector('[data-field="start"]').value),
+        end: normalizeTimeInput(row.querySelector('[data-field="end"]').value)
+      }));
+      scheduleNote.textContent = t("正在保存...", "Saving...");
+      const response = await fetch(TIME_WINDOWS_API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ time_windows: timeWindows })
+      });
+      const payload = await response.json();
+      if (!response.ok || !payload.ok) throw new Error(payload.error || t("保存失败。", "Save failed."));
+      const tasks = lastState?.tasks || payload.state?.tasks || [];
+      renderSchedule(windowsUsedByTasks(tasks, payload.state.time_windows || []));
+      scheduleNote.textContent = t("已同步到设备端", "Synced to device");
+      setTimeout(() => { scheduleNote.textContent = ""; }, 2400);
+    }
+
+    function renderResult(result) {
+      resultPanel.classList.add("visible");
+      renderList(plainList, result.plain_language, result.summary || t("已完成医嘱简化。", "Order simplification is complete."));
+      renderList(uncertainList, result.uncertain_items, t("暂无无法识别内容，但仍建议核对药名、剂量和频率。", "No unclear items found, but please still verify the medication names, dosage, and frequency."));
+      uncertainCard.classList.toggle("uncertain", Array.isArray(result.uncertain_items) && result.uncertain_items.length > 0);
+      renderTasks(result.tasks);
+      taskHint.textContent = t("AI 生成，需人工核对", "AI generated. Human review needed.");
+      loadState();
+    }
+
+    function renderState(state) {
+      lastState = state;
+      const english = isEnglish();
+      if (!state.has_data) {
+        guardianHero.textContent = english ? "Today’s care plan" : "今日照护计划";
+        guardianSummary.textContent = english
+          ? "Upload a doctor order or prescription. ElderCare will turn it into medications, timing, dosage, follow-up, and refill tasks."
+          : "上传医生医嘱或处方后，系统会把专业表达简化成药物、时间、剂量、复诊和补药提醒。";
+        resultPanel.classList.remove("visible");
+        renderTasks([]);
+        renderSchedule([]);
+        phoneSync.textContent = t("待同步", "Waiting");
+        phoneNext.textContent = "--";
+        phoneTask.textContent = t("等待医嘱同步", "Waiting for order sync");
+        phoneRows.innerHTML = "";
+        metricDone.textContent = "0";
+        metricTotal.textContent = "0";
+        return;
+      }
+      guardianHero.textContent = english ? "Care plan synced" : "照护计划已同步";
+      guardianSummary.textContent = state.summary || (english ? "Latest order tasks synced." : "已同步最新医嘱任务。");
+      renderSchedule(windowsUsedByTasks(state.tasks || [], state.time_windows || []));
+      renderTasks(state.tasks || []);
+      resultPanel.classList.add("visible");
+      renderList(plainList, state.plain_language, state.summary || t("已完成医嘱简化。", "Order simplification is complete."));
+      renderList(uncertainList, state.uncertain_items, t("暂无无法识别内容，但仍建议核对药名、剂量和频率。", "No unclear items found, but please still verify the medication names, dosage, and frequency."));
+      uncertainCard.classList.toggle("uncertain", Array.isArray(state.uncertain_items) && state.uncertain_items.length > 0);
+      const tasks = state.tasks || [];
+      const next = tasks.find((task) => !["已完成", "已延后"].includes(task.status)) || tasks[0];
+      phoneSync.textContent = t("已同步", "Synced");
+      phoneNext.textContent = next?.time || "--";
+      phoneTask.textContent = next?.title || t("暂无任务", "No task");
+      phoneRows.innerHTML = tasks.slice(0, 4).map((task) => `<div class="phone-row"><span>${escapeHtml(task.time || t("待定", "Pending"))}</span><strong>${escapeHtml(statusText(task.status || "待执行"))}</strong></div>`).join("");
+      metricDone.textContent = tasks.filter((task) => ["已完成", "Completed"].includes(task.status)).length;
+      metricTotal.textContent = tasks.length;
+    }
+
+    async function loadState() {
+      try {
+        const lang = localStorage.getItem("eldercare_lang") || "zh";
+        const response = await fetch(`${STATE_API_URL}?lang=${encodeURIComponent(lang)}`);
+        const payload = await response.json();
+        if (payload.ok) renderState(payload.state);
+      } catch {}
+    }
+
+    function setLoading(fileName) {
+      errorBox.classList.remove("visible");
+      uploadState.querySelector(".upload-title").textContent = `${t("正在识别：", "Recognizing: ")}${fileName}`;
+      uploadState.querySelector(".small").textContent = t("正在读取处方内容、简化医嘱并生成任务，请稍等。", "Reading the prescription, simplifying the order, and generating tasks.");
+      uploadState.querySelector(".file-button").textContent = t("识别中...", "Recognizing...");
+      uploadState.querySelector(".file-button").style.pointerEvents = "none";
+    }
+
+    function clearLoading() {
+      uploadState.querySelector(".file-button").textContent = t("重新选择", "Choose again");
+      uploadState.querySelector(".file-button").style.pointerEvents = "";
+    }
+
+    function showError(message) {
+      errorBox.textContent = message;
+      errorBox.classList.add("visible");
+      uploadState.querySelector(".small").textContent = t("识别失败。请确认本地 AI 服务已启动，或检查模型名称/中转站地址。", "Recognition failed. Check whether the local AI service is running, or verify the model name / proxy URL.");
+    }
+
+    rxFile.addEventListener("change", async () => {
+      const name = rxFile.files[0]?.name || t("医嘱文件", "order file");
+      const file = rxFile.files[0];
+      if (!file) return;
+      setLoading(name);
+      try {
+        const form = new FormData();
+        form.append("file", file);
+        const response = await fetch(API_URL, { method: "POST", body: form });
+        const payload = await response.json();
+        if (!response.ok || !payload.ok) {
+          throw new Error(payload.error || t("模型接口调用失败。", "Model call failed."));
+        }
+        uploadState.querySelector(".upload-title").textContent = `${t("已生成任务：", "Tasks generated: ")}${name}`;
+        uploadState.querySelector(".small").textContent = payload.result.summary || t("AI 已完成识别与简化。", "AI recognition and simplification are complete.");
+        renderResult(payload.result);
+      } catch (error) {
+        showError(error.message || String(error));
+      } finally {
+        clearLoading();
+        rxFile.value = "";
+      }
+    });
+
+    document.querySelector("#sendBtn").addEventListener("click", async () => {
+      const input = document.querySelector("#chatInput");
+      const text = input.value.trim() || t("今天需要注意什么？", "What should I pay attention to today?");
+      const chat = document.querySelector("#chat");
+      chat.insertAdjacentHTML("afterbegin", `<div class="bubble">${escapeHtml(text)}<br><span class="small">${t("正在根据 ElderCare 照护规则生成建议...", "Generating guidance from ElderCare care rules...")}</span></div>`);
+      input.value = "";
+      try {
+        const response = await fetch(CHAT_API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            question: text,
+            context: document.body.textContent.slice(0, 900)
+          })
+        });
+        const payload = await response.json();
+        if (!response.ok || !payload.ok) throw new Error(payload.error || t("健康助手调用失败。", "Health assistant call failed."));
+        const tasks = (payload.result.suggested_tasks || []).map((item) => `<li>${escapeHtml(item)}</li>`).join("");
+        chat.insertAdjacentHTML("afterbegin", `<div class="bubble ai">${escapeHtml(payload.result.answer)}${tasks ? `<ul>${tasks}</ul>` : ""}<span class="small">${escapeHtml(payload.result.safety_note)}</span></div>`);
+      } catch (error) {
+        chat.insertAdjacentHTML("afterbegin", `<div class="bubble ai">${t("健康助手暂时无法连接模型。", "The health assistant cannot reach the model right now.")}<br><span class="small">${escapeHtml(error.message || String(error))}</span></div>`);
+      }
+    });
+    saveSchedule.addEventListener("click", async () => {
+      try {
+        await saveScheduleWindows();
+      } catch (error) {
+        scheduleNote.textContent = error.message || String(error);
+      }
+    });
+    addSchedule.addEventListener("click", addBlankSchedule);
+    scheduleRows.addEventListener("click", (event) => {
+      const button = event.target.closest("[data-action='remove']");
+      if (!button) return;
+      const row = button.closest(".schedule-row");
+      if (row) row.remove();
+    });
+    loadState();
+    setInterval(loadState, 10000);
+    window.addEventListener("eldercare:language-change", loadState);
+  </script>
+</body>
+</html>

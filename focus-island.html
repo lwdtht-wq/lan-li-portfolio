@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Focus Island | Lan Li</title>
+    <meta
+      name="description"
+      content="Focus Island by Lan Li: an AR game concept for children with ADHD, combining research, game mechanics, character cards, AR tracking, and island-based task rewards.">
+    <style>html.is-project-arriving{background:#000}html.is-project-arriving body{visibility:hidden}</style>
+    <script>try{if(sessionStorage.getItem("lan-li-project-transition"))document.documentElement.classList.add("is-project-arriving")}catch(e){}</script>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <header class="site-header" data-header>
+      <a class="brand" href="index.html"><span data-i18n="brand">LAN LI</span></a>
+      <div class="header-controls">
+        <nav class="top-nav" aria-label="Project navigation">
+          <a href="index.html#projects" data-i18n="nav.projects">Projects</a>
+          <a href="index.html#about" data-i18n="nav.about">About</a>
+          <a href="index.html#contact" data-i18n="nav.contact">Contact</a>
+        </nav>
+        <div class="language-switcher" aria-label="Language switcher">
+          <button type="button" data-set-language="en" class="is-active">EN</button>
+          <button type="button" data-set-language="zh">中</button>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <section class="project-hero project-hero-detail">
+        <div class="project-hero-copy reveal">
+          <a class="back-link" href="index.html#projects" data-i18n="project.back">Back to Projects</a>
+          <p data-i18n="focus.metaShort">AR Game Concept / 2024</p>
+          <h1 data-i18n="focus.title">Focus Island</h1>
+          <span data-i18n="focus.long">An AR game concept for children with ADHD, using island scenes and progression logic to support focus and task organization.</span>
+        </div>
+        <div class="project-hero-video video-frame reveal">
+          <video controls preload="metadata" poster="assets/projects/focus-island/cover.png">
+            <source src="assets/projects/focus-island/focus-island.mp4" type="video/mp4">
+          </video>
+        </div>
+      </section>
+
+      <section class="project-overview">
+        <div class="overview-panel reveal">
+          <p class="mini-label" data-i18n="project.overview">Overview</p>
+          <h2 data-i18n="focus.overviewTitle">An AR reward system for focus, routine, and self-management.</h2>
+        </div>
+        <div class="overview-text reveal">
+          <p data-i18n="focus.overviewBody">
+            Focus Island turns daily tasks into a gentle progression game. Children complete time-based tasks, receive character cards, scan them through AR, and unlock islands that make progress visible and playful.
+          </p>
+          <dl class="project-facts">
+            <div>
+              <dt data-i18n="project.role">Role</dt>
+              <dd data-i18n="focus.role">Research, game design, character design, storyboard, Unity prototype</dd>
+            </div>
+            <div>
+              <dt data-i18n="project.media">Media</dt>
+              <dd data-i18n="focus.media">AR interaction, 2D animation, Unity, Vuforia, 3D island scenes</dd>
+            </div>
+          </dl>
+        </div>
+      </section>
+
+      <section class="gallery-section focus-text-section">
+        <div class="gallery-intro reveal">
+          <p data-i18n="focus.inspirationLabel">Inspiration & Background</p>
+          <h2 data-i18n="focus.inspirationTitle">Designing around attention, emotion, and everyday task pressure.</h2>
+          <span data-i18n="focus.inspirationBody">
+            The project began from common ADHD experiences: difficulty sustaining attention, impulsive decisions, emotional fluctuation, and forgetting important tasks. Background research frames ADHD as a neurodevelopmental condition that can affect learning, routines, social life, and confidence, so the concept focuses on structured support rather than punishment.
+          </span>
+        </div>
+      </section>
+
+      <section class="detail-chapter detail-chapter-stacked research-chapter focus-chapter">
+        <div class="chapter-copy reveal">
+          <p data-i18n="focus.researchLabel">Research</p>
+          <h2 data-i18n="focus.researchTitle">Symptoms, causes, interviews, and design opportunities.</h2>
+          <span data-i18n="focus.researchBody">
+            Research mapped genetic, environmental, brain-function, and psychosocial factors, then compared user needs across age groups. The design direction became task breakdown, emotional regulation, positive reinforcement, and parent-supported progress.
+          </span>
+        </div>
+        <div class="focus-research-board reveal" aria-label="Focus Island research boards">
+          <div class="focus-research-left">
+            <button type="button" class="focus-card focus-research-card" data-lightbox-src="assets/projects/focus-island/research/Factors contributing to the development of ADHD.png">
+              <img src="assets/projects/focus-island/research/Factors contributing to the development of ADHD.png" alt="Factors contributing to the development of ADHD.">
+            </button>
+            <button type="button" class="focus-card focus-research-card" data-lightbox-src="assets/projects/focus-island/research/Some common symptoms and manifestations of ADHD.png">
+              <img src="assets/projects/focus-island/research/Some common symptoms and manifestations of ADHD.png" alt="Some common symptoms and manifestations of ADHD.">
+            </button>
+          </div>
+          <div class="focus-research-right">
+            <button type="button" class="focus-card focus-research-card" data-lightbox-src="assets/projects/focus-island/research/Perspectives on ADHD Across Different Age Groups.png">
+              <img src="assets/projects/focus-island/research/Perspectives on ADHD Across Different Age Groups.png" alt="Perspectives on ADHD across different age groups.">
+            </button>
+            <button type="button" class="focus-card focus-research-card" data-lightbox-src="assets/projects/focus-island/research/Group 106.png">
+              <img src="assets/projects/focus-island/research/Group 106.png" alt="ADHD treatment methods.">
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <section class="gallery-section focus-chapter">
+        <div class="gallery-intro reveal">
+          <p data-i18n="focus.dataLabel">Specific Data</p>
+          <h2 data-i18n="focus.dataTitle">Data points that shaped the design problem.</h2>
+          <span data-i18n="focus.dataBody">
+            The data frames untreated ADHD as a long-term support issue, not just a short attention problem. It informed the need for visible progress, immediate feedback, and a reward system that can be used with caregivers.
+          </span>
+        </div>
+        <div class="focus-grid focus-data-grid reveal" aria-label="Focus Island specific data">
+          <button type="button" class="focus-card focus-labeled-card" data-lightbox-src="assets/projects/focus-island/SPECIFIC DATA/Group 58 1.png">
+            <span>What are the Risks of Untreated Childhood ADHD?</span>
+            <img src="assets/projects/focus-island/SPECIFIC DATA/Group 58 1.png" alt="Risks of untreated childhood ADHD data.">
+          </button>
+          <button type="button" class="focus-card focus-labeled-card" data-lightbox-src="assets/projects/focus-island/SPECIFIC DATA/What are the Risks of Untreated Childhood ADHD%3F.png">
+            <span>Children ADHD Prevalence, by Race</span>
+            <img src="assets/projects/focus-island/SPECIFIC DATA/What are the Risks of Untreated Childhood ADHD%3F.png" alt="Children ADHD prevalence data.">
+          </button>
+          <button type="button" class="focus-card focus-labeled-card" data-lightbox-src="assets/projects/focus-island/SPECIFIC DATA/Group 100 1.png">
+            <span>Percentage of Children with ADHD Receiving Treatment</span>
+            <img src="assets/projects/focus-island/SPECIFIC DATA/Group 100 1.png" alt="ADHD treatment percentage data.">
+          </button>
+        </div>
+      </section>
+
+      <section class="gallery-section focus-chapter">
+        <div class="gallery-intro reveal">
+          <p data-i18n="focus.sketchLabel">Sketch</p>
+          <h2 data-i18n="focus.sketchTitle">From task metaphors to island worldbuilding.</h2>
+          <span data-i18n="focus.sketchBody">
+            Sketches translated the concept into temple repair, character emotion states, and a final island map. The island structure makes growth feel spatial: each completed task reveals another part of the world.
+          </span>
+        </div>
+        <div class="focus-sketch-board reveal" aria-label="Focus Island sketches">
+          <div class="focus-sketch-left">
+            <button type="button" class="focus-card focus-labeled-card" data-lightbox-src="assets/projects/focus-island/SKETCH/Group 107.png">
+              <span>Temple repair</span>
+              <img src="assets/projects/focus-island/SKETCH/Group 107.png" alt="Focus Island temple repair sketches.">
+            </button>
+            <button type="button" class="focus-card focus-labeled-card" data-lightbox-src="assets/projects/focus-island/SKETCH/Group 108.png">
+              <span>The person's condition</span>
+              <img src="assets/projects/focus-island/SKETCH/Group 108.png" alt="Focus Island character condition sketches.">
+            </button>
+          </div>
+          <button type="button" class="focus-card focus-labeled-card focus-feature-card" data-lightbox-src="assets/projects/focus-island/SKETCH/岛(1) 1.png">
+            <span>final sketch</span>
+            <img src="assets/projects/focus-island/SKETCH/岛(1) 1.png" alt="Focus Island final island sketch.">
+          </button>
+        </div>
+      </section>
+
+      <section class="gallery-section focus-chapter">
+        <div class="gallery-intro reveal">
+          <p data-i18n="focus.storyboardLabel">Storyboard</p>
+          <h2 data-i18n="focus.storyboardTitle">Task completion becomes a sequence of reward and discovery.</h2>
+          <span data-i18n="focus.storyboardBody">
+            The storyboard follows the core loop: finish a task, receive a character card, scan it, trigger character animation, reveal the corresponding island, and build a sense of achievement.
+          </span>
+        </div>
+        <div class="focus-grid focus-storyboard-grid reveal" aria-label="Focus Island storyboard">
+          <button type="button" class="focus-card" data-lightbox-src="assets/projects/focus-island/storyboard/Island unlock successful.png"><img src="assets/projects/focus-island/storyboard/Island unlock successful.png" alt="Complete task storyboard."><span>Complete task</span></button>
+          <button type="button" class="focus-card" data-lightbox-src="assets/projects/focus-island/storyboard/Initially locked.png"><img src="assets/projects/focus-island/storyboard/Initially locked.png" alt="Initially locked storyboard."><span>Initially locked</span></button>
+          <button type="button" class="focus-card" data-lightbox-src="assets/projects/focus-island/storyboard/Display character card animation.png"><img src="assets/projects/focus-island/storyboard/Display character card animation.png" alt="Reward card storyboard."><span>Reward a card, display character card animation</span></button>
+          <button type="button" class="focus-card" data-lightbox-src="assets/projects/focus-island/storyboard/Reward a card， display character card animation.png"><img src="assets/projects/focus-island/storyboard/Reward a card， display character card animation.png" alt="Show corresponding island storyboard."><span>Show corresponding island</span></button>
+          <button type="button" class="focus-card" data-lightbox-src="assets/projects/focus-island/storyboard/Show corresponding island.png"><img src="assets/projects/focus-island/storyboard/Show corresponding island.png" alt="Display character animation storyboard."><span>Display character card animation</span></button>
+          <button type="button" class="focus-card" data-lightbox-src="assets/projects/focus-island/storyboard/Complete task.png"><img src="assets/projects/focus-island/storyboard/Complete task.png" alt="Island unlock successful storyboard."><span>Island unlock successful</span></button>
+        </div>
+      </section>
+
+      <section class="gallery-section focus-chapter">
+        <div class="gallery-intro reveal">
+          <p data-i18n="focus.experimentLabel">Experiment</p>
+          <h2 data-i18n="focus.experimentTitle">Testing AR tracking and Unity scene construction.</h2>
+          <span data-i18n="focus.experimentBody">
+            Experiments used Unity and Vuforia to connect physical cards with virtual scenes. The prototype tests target recognition, object display, camera switching, and the transition between card reward and island reveal.
+          </span>
+        </div>
+        <div class="focus-grid focus-experiment-grid reveal" aria-label="Focus Island AR experiments">
+          <button type="button" class="focus-card focus-logo-card" data-lightbox-src="assets/projects/focus-island/EXPERIMENT/th 1.png"><img src="assets/projects/focus-island/EXPERIMENT/th 1.png" alt="Unity icon."><span>unity</span></button>
+          <button type="button" class="focus-card focus-logo-card" data-lightbox-src="assets/projects/focus-island/EXPERIMENT/th 2.png"><img src="assets/projects/focus-island/EXPERIMENT/th 2.png" alt="Vuforia icon."><span>vuforia</span></button>
+          <button type="button" class="focus-card" data-lightbox-src="assets/projects/focus-island/EXPERIMENT/58e63f58d76d727a87e8fb47660ff7c 1.png"><img src="assets/projects/focus-island/EXPERIMENT/58e63f58d76d727a87e8fb47660ff7c 1.png" alt="Vuforia target manager experiment."><span>Target setup</span></button>
+          <button type="button" class="focus-card" data-lightbox-src="assets/projects/focus-island/EXPERIMENT/c16ff7456020da3b50f5a04897bc06b 1.png"><img src="assets/projects/focus-island/EXPERIMENT/c16ff7456020da3b50f5a04897bc06b 1.png" alt="Unity card tracking experiment."><span>AR card test</span></button>
+          <button type="button" class="focus-card" data-lightbox-src="assets/projects/focus-island/EXPERIMENT/ebe61dd715030bd9fa5cd8df002a376 1.png"><img src="assets/projects/focus-island/EXPERIMENT/ebe61dd715030bd9fa5cd8df002a376 1.png" alt="Unity island scene experiment."><span>Scene test</span></button>
+        </div>
+      </section>
+
+      <section class="gallery-section focus-chapter">
+        <div class="gallery-intro reveal">
+          <p data-i18n="focus.gameLabel">Game Design</p>
+          <h2 data-i18n="focus.gameTitle">Cards, islands, and staged world unlocking.</h2>
+          <span data-i18n="focus.gameBody">
+            Each character card corresponds to a themed island. Completing tasks rewards cards, and scanning the cards activates AR character animations that gradually unlock Dreamy Town, Soda Town, Forest of Trees, Snowy Village, and the central tower.
+          </span>
+        </div>
+        <div class="focus-game-board reveal" aria-label="Focus Island game design">
+          <button type="button" class="focus-card focus-game-cards" data-lightbox-src="assets/projects/focus-island/GAME DESIGN/Character cards.png?v=20260616-1421">
+            <span>Character cards</span>
+            <img src="assets/projects/focus-island/GAME DESIGN/Character cards.png?v=20260616-1421" alt="Focus Island character cards.">
+          </button>
+          <button type="button" class="focus-card focus-game-tower" data-lightbox-src="assets/projects/focus-island/GAME DESIGN/Tower.png">
+            <span>Tower</span>
+            <img src="assets/projects/focus-island/GAME DESIGN/Tower.png" alt="Focus Island tower.">
+          </button>
+          <button type="button" class="focus-card" data-lightbox-src="assets/projects/focus-island/GAME DESIGN/Dreamy town.png">
+            <span>Dreamy town</span>
+            <img src="assets/projects/focus-island/GAME DESIGN/Dreamy town.png" alt="Dreamy Town island.">
+          </button>
+          <button type="button" class="focus-card" data-lightbox-src="assets/projects/focus-island/GAME DESIGN/Soda Town.png">
+            <span>Soda Town</span>
+            <img src="assets/projects/focus-island/GAME DESIGN/Soda Town.png" alt="Soda Town island.">
+          </button>
+          <button type="button" class="focus-card" data-lightbox-src="assets/projects/focus-island/GAME DESIGN/Forest of trees.png">
+            <span>Forest of trees</span>
+            <img src="assets/projects/focus-island/GAME DESIGN/Forest of trees.png" alt="Forest of Trees island.">
+          </button>
+          <button type="button" class="focus-card" data-lightbox-src="assets/projects/focus-island/GAME DESIGN/Snowy Village.png">
+            <span>Snowy Village</span>
+            <img src="assets/projects/focus-island/GAME DESIGN/Snowy Village.png" alt="Snowy Village island.">
+          </button>
+        </div>
+      </section>
+
+      <section class="gallery-section focus-chapter">
+        <div class="gallery-intro reveal">
+          <p data-i18n="focus.animationLabel">Character Animation</p>
+          <h2 data-i18n="focus.animationTitle">Small transformations as emotional rewards.</h2>
+          <span data-i18n="focus.animationBody">
+            The character animations turn progress into a visible moment of delight. Each creature shifts, grows, or reacts after a task milestone, making the reward feel alive instead of abstract.
+          </span>
+        </div>
+        <div class="focus-grid focus-animation-grid reveal" aria-label="Focus Island character animation frames">
+          <button type="button" class="focus-card focus-cutout" data-lightbox-src="assets/projects/focus-island/Character animation/资源 422.png"><img src="assets/projects/focus-island/Character animation/资源 422.png" alt="Character animation frame 1."></button>
+          <button type="button" class="focus-card focus-cutout" data-lightbox-src="assets/projects/focus-island/Character animation/资源 421.png"><img src="assets/projects/focus-island/Character animation/资源 421.png" alt="Character animation frame 16."></button>
+          <button type="button" class="focus-card focus-cutout" data-lightbox-src="assets/projects/focus-island/Character animation/资源 419.png"><img src="assets/projects/focus-island/Character animation/资源 419.png" alt="Character animation frame 2."></button>
+          <button type="button" class="focus-card focus-cutout" data-lightbox-src="assets/projects/focus-island/Character animation/资源 420.png"><img src="assets/projects/focus-island/Character animation/资源 420.png" alt="Character animation frame 15."></button>
+          <button type="button" class="focus-card focus-cutout" data-lightbox-src="assets/projects/focus-island/Character animation/资源 14.png"><img src="assets/projects/focus-island/Character animation/资源 14.png" alt="Character animation frame 9."></button>
+          <button type="button" class="focus-card focus-cutout" data-lightbox-src="assets/projects/focus-island/Character animation/资源 15.png"><img src="assets/projects/focus-island/Character animation/资源 15.png" alt="Character animation frame 10."></button>
+          <button type="button" class="focus-card focus-cutout" data-lightbox-src="assets/projects/focus-island/Character animation/资源 12.png"><img src="assets/projects/focus-island/Character animation/资源 12.png" alt="Character animation frame 7."></button>
+          <button type="button" class="focus-card focus-cutout" data-lightbox-src="assets/projects/focus-island/Character animation/资源 13.png"><img src="assets/projects/focus-island/Character animation/资源 13.png" alt="Character animation frame 8."></button>
+          <button type="button" class="focus-card focus-cutout" data-lightbox-src="assets/projects/focus-island/Character animation/资源 19.png"><img src="assets/projects/focus-island/Character animation/资源 19.png" alt="Character animation frame 14."></button>
+          <button type="button" class="focus-card focus-cutout" data-lightbox-src="assets/projects/focus-island/Character animation/资源 18.png"><img src="assets/projects/focus-island/Character animation/资源 18.png" alt="Character animation frame 13."></button>
+          <button type="button" class="focus-card focus-cutout" data-lightbox-src="assets/projects/focus-island/Character animation/资源 16.png"><img src="assets/projects/focus-island/Character animation/资源 16.png" alt="Character animation frame 11."></button>
+          <button type="button" class="focus-card focus-cutout" data-lightbox-src="assets/projects/focus-island/Character animation/资源 17.png"><img src="assets/projects/focus-island/Character animation/资源 17.png" alt="Character animation frame 12."></button>
+          <button type="button" class="focus-card focus-cutout" data-lightbox-src="assets/projects/focus-island/Character animation/资源 11.png"><img src="assets/projects/focus-island/Character animation/资源 11.png" alt="Character animation frame 6."></button>
+          <button type="button" class="focus-card focus-cutout" data-lightbox-src="assets/projects/focus-island/Character animation/资源 10.png"><img src="assets/projects/focus-island/Character animation/资源 10.png" alt="Character animation frame 5."></button>
+          <button type="button" class="focus-card focus-cutout" data-lightbox-src="assets/projects/focus-island/Character animation/资源 9.png"><img src="assets/projects/focus-island/Character animation/资源 9.png" alt="Character animation frame 4."></button>
+          <button type="button" class="focus-card focus-cutout" data-lightbox-src="assets/projects/focus-island/Character animation/资源 8.png"><img src="assets/projects/focus-island/Character animation/资源 8.png" alt="Character animation frame 3."></button>
+          <button type="button" class="focus-card focus-cutout" data-lightbox-src="assets/projects/focus-island/Character animation/资源 7.png"><img src="assets/projects/focus-island/Character animation/资源 7.png" alt="Character animation frame 1."></button>
+          <button type="button" class="focus-card focus-cutout" data-lightbox-src="assets/projects/focus-island/Character animation/资源 424.png"><img src="assets/projects/focus-island/Character animation/资源 424.png" alt="Character animation frame 19."></button>
+          <button type="button" class="focus-card focus-cutout" data-lightbox-src="assets/projects/focus-island/Character animation/资源 423.png"><img src="assets/projects/focus-island/Character animation/资源 423.png" alt="Character animation frame 18."></button>
+        </div>
+      </section>
+
+      <section class="gallery-section focus-chapter">
+        <div class="gallery-intro reveal">
+          <p data-i18n="focus.codingLabel">Coding</p>
+          <h2 data-i18n="focus.codingTitle">Prototype scripts for interaction logic.</h2>
+          <span data-i18n="focus.codingBody">
+            The code tests target detection, object scaling, light feedback, rotation, and camera switching. These scripts connect the reward loop with the AR scene behavior.
+          </span>
+        </div>
+        <div class="focus-grid focus-code-grid reveal" aria-label="Focus Island coding screenshots">
+          <button type="button" class="focus-card" data-lightbox-src="assets/projects/focus-island/CODING/image 1.png"><img src="assets/projects/focus-island/CODING/image 1.png" alt="Focus Island coding screenshot 1."></button>
+          <button type="button" class="focus-card" data-lightbox-src="assets/projects/focus-island/CODING/34b5579c2c8a00a5aa1bb89c079c675 1.png"><img src="assets/projects/focus-island/CODING/34b5579c2c8a00a5aa1bb89c079c675 1.png" alt="Focus Island coding screenshot 2."></button>
+          <button type="button" class="focus-card" data-lightbox-src="assets/projects/focus-island/CODING/638a8c37bc129a4fe44bef98b0ab686 1.png"><img src="assets/projects/focus-island/CODING/638a8c37bc129a4fe44bef98b0ab686 1.png" alt="Focus Island coding screenshot 3."></button>
+          <button type="button" class="focus-card" data-lightbox-src="assets/projects/focus-island/CODING/c6af2859d25ae863ea23a530aa05cfc 1.png"><img src="assets/projects/focus-island/CODING/c6af2859d25ae863ea23a530aa05cfc 1.png" alt="Focus Island coding screenshot 4."></button>
+          <button type="button" class="focus-card" data-lightbox-src="assets/projects/focus-island/CODING/ff45f274365da646cd59b77eeea47d3 1.png"><img src="assets/projects/focus-island/CODING/ff45f274365da646cd59b77eeea47d3 1.png" alt="Focus Island coding screenshot 5."></button>
+        </div>
+      </section>
+
+      <section class="detail-chapter chapter-reverse focus-chapter">
+        <div class="chapter-copy reveal">
+          <p data-i18n="focus.flowLabel">Flowchart</p>
+          <h2 data-i18n="focus.flowTitle">Progress logic with reward, reset, and recovery.</h2>
+          <span data-i18n="focus.flowBody">
+            The flowchart defines how a time-based task leads to card rewards, AR scanning, island unlocking, and success. If a task is missed, the system steps back instead of simply ending, keeping the loop structured and recoverable.
+          </span>
+        </div>
+        <figure class="chapter-image focus-flow-image reveal">
+          <img src="assets/projects/focus-island/FLOWCHART/Group 110.png" alt="Focus Island flowchart.">
+        </figure>
+      </section>
+
+      <section class="gallery-section focus-chapter">
+        <div class="gallery-intro reveal">
+          <p data-i18n="focus.outcomeLabel">Outcome</p>
+          <h2 data-i18n="focus.outcomeTitle">AR card rewards and unlocked island scenes.</h2>
+          <span data-i18n="focus.outcomeBody">
+            The final outcome shows character cards, cloud-covered starting states, and the revealed island world. The system uses playful discovery to help children stay engaged with homework, routine tasks, and self-management.
+          </span>
+        </div>
+        <div class="focus-outcome-board reveal" aria-label="Focus Island outcome frames">
+          <div class="focus-outcome-cards">
+            <button type="button" class="focus-card" data-lightbox-src="assets/projects/focus-island/OUTCOME/7f43d10d5b69a5d074f07f8a8d8bdc3 1.png"><img src="assets/projects/focus-island/OUTCOME/7f43d10d5b69a5d074f07f8a8d8bdc3 1.png" alt="Focus Island outcome card 1."></button>
+            <button type="button" class="focus-card" data-lightbox-src="assets/projects/focus-island/OUTCOME/7669d79badf561b05a09f7d105ec06f 1.png"><img src="assets/projects/focus-island/OUTCOME/7669d79badf561b05a09f7d105ec06f 1.png" alt="Focus Island outcome card 2."></button>
+            <button type="button" class="focus-card" data-lightbox-src="assets/projects/focus-island/OUTCOME/d674444917339a8df99b57069d80f1f 1.png"><img src="assets/projects/focus-island/OUTCOME/d674444917339a8df99b57069d80f1f 1.png" alt="Focus Island outcome card 3."></button>
+            <button type="button" class="focus-card" data-lightbox-src="assets/projects/focus-island/OUTCOME/9a2236e238675a729aba612a62883f4 1.png"><img src="assets/projects/focus-island/OUTCOME/9a2236e238675a729aba612a62883f4 1.png" alt="Focus Island outcome card 4."></button>
+            <button type="button" class="focus-card" data-lightbox-src="assets/projects/focus-island/OUTCOME/091163fabe2793798ad7f7053f50c82 1.png"><img src="assets/projects/focus-island/OUTCOME/091163fabe2793798ad7f7053f50c82 1.png" alt="Focus Island outcome card 5."></button>
+          </div>
+          <div class="focus-outcome-scenes">
+            <button type="button" class="focus-card" data-lightbox-src="assets/projects/focus-island/OUTCOME/6cd10af51cf7a54e2523c60d2ef133b 2.png"><img src="assets/projects/focus-island/OUTCOME/6cd10af51cf7a54e2523c60d2ef133b 2.png" alt="Focus Island cloud outcome."></button>
+            <button type="button" class="focus-card" data-lightbox-src="assets/projects/focus-island/OUTCOME/9b7f71d40a45c873ed759bc00e34688 1.png"><img src="assets/projects/focus-island/OUTCOME/9b7f71d40a45c873ed759bc00e34688 1.png" alt="Focus Island scene outcome 1."></button>
+            <button type="button" class="focus-card" data-lightbox-src="assets/projects/focus-island/OUTCOME/d8fe7a4b602384069d51ba3806313e9 1.png"><img src="assets/projects/focus-island/OUTCOME/d8fe7a4b602384069d51ba3806313e9 1.png" alt="Focus Island scene outcome 2."></button>
+            <button type="button" class="focus-card" data-lightbox-src="assets/projects/focus-island/OUTCOME/c8ea73f050be2ee392bd0bdc3dbc437 1.png"><img src="assets/projects/focus-island/OUTCOME/c8ea73f050be2ee392bd0bdc3dbc437 1.png" alt="Focus Island scene outcome 3."></button>
+            <button type="button" class="focus-card" data-lightbox-src="assets/projects/focus-island/OUTCOME/c3c2f01e6ebf1860aaca0f6439043d9 1.png"><img src="assets/projects/focus-island/OUTCOME/c3c2f01e6ebf1860aaca0f6439043d9 1.png" alt="Focus Island scene outcome 4."></button>
+            <button type="button" class="focus-card" data-lightbox-src="assets/projects/focus-island/OUTCOME/4bd6030e5a7ee9d0c5f47314329dcde 1.png"><img src="assets/projects/focus-island/OUTCOME/4bd6030e5a7ee9d0c5f47314329dcde 1.png" alt="Focus Island scene outcome 5."></button>
+          </div>
+        </div>
+      </section>
+
+      <nav class="project-pager">
+        <a href="index.html#projects" data-i18n="project.all">All Projects</a>
+        <a href="eternal-bonds.html" data-i18n="project.next">Next Project</a>
+      </nav>
+    </main>
+
+    <div class="image-lightbox" data-image-lightbox hidden>
+      <button type="button" class="image-lightbox-close" data-lightbox-close data-i18n="common.close">Close</button>
+      <button type="button" class="image-lightbox-arrow previous" data-lightbox-prev aria-label="Previous image">‹</button>
+      <img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==" alt="">
+      <button type="button" class="image-lightbox-arrow next" data-lightbox-next aria-label="Next image">›</button>
+    </div>
+
+    <script src="script.js"></script>
+  </body>
+</html>

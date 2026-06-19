@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <script src="../shared-controls.js?v=github-pages"></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ElderCare 医生端</title>
+  <style>
+    :root{--ink:#1d1d1f;--muted:#6e6e73;--line:rgba(29,29,31,.1);--cream:#fbf7ef;--sage:#7b8466;--sage-dark:#536044;--blue:#007aff;--green:#34c759;--shadow:0 24px 70px rgba(67,76,57,.13);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI","Microsoft YaHei",sans-serif}
+    *{box-sizing:border-box;overflow-wrap:anywhere}body{margin:0;min-height:100vh;color:var(--ink);background:linear-gradient(180deg,#fffaf2,#eef5fb)}.app{width:min(1220px,calc(100% - 36px));margin:0 auto;padding:24px 0 40px}h1,h2,h3,p{margin:0}
+    .topbar{display:flex;justify-content:space-between;align-items:center;gap:18px;margin-bottom:24px}.brand{display:flex;align-items:center;gap:12px}.mark{width:44px;height:44px;border-radius:15px;background:#fff;border:1px solid rgba(82,96,69,.18);display:grid;place-items:center;color:var(--sage-dark);font-weight:900;box-shadow:inset 0 0 0 5px rgba(123,132,102,.1)}h1{font-size:24px}.caption{color:var(--muted);line-height:1.5;margin-top:4px}
+    .layout{display:grid;grid-template-columns:320px minmax(0,1fr);gap:22px;align-items:start}.panel{min-width:0;background:rgba(255,255,255,.76);border:1px solid rgba(255,255,255,.74);border-radius:30px;box-shadow:var(--shadow);backdrop-filter:blur(24px);padding:20px}.status-card{display:grid;gap:12px}.metric{min-height:112px;padding:18px;border-radius:24px;background:rgba(251,247,239,.78);border:1px solid var(--line)}.metric strong{display:block;font-size:30px;margin-bottom:4px}.metric span{color:var(--muted)}
+    .workspace{display:grid;gap:18px}.summary{padding:clamp(20px,2.4vw,28px);min-height:168px}.label{font-weight:900;color:var(--sage-dark);margin-bottom:10px}.summary h2{font-size:clamp(24px,2.2vw,32px);line-height:1.18;min-height:auto}.summary .caption{font-size:16px;line-height:1.55;max-width:760px;margin-top:12px;min-height:50px;max-height:96px;overflow:auto}.rx-panel{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:18px}textarea{width:100%;height:260px;border:1px solid var(--line);border-radius:22px;padding:16px;font:inherit;line-height:1.6;background:rgba(255,255,255,.86);resize:vertical}.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}button{border:0;border-radius:999px;min-height:44px;padding:11px 17px;font:inherit;font-weight:900;cursor:pointer;max-width:100%;white-space:normal}.primary{background:var(--blue);color:#fff}.secondary{background:#fff;border:1px solid var(--line);color:var(--ink)}
+    .result{display:grid;gap:10px}.result-item{min-height:86px;padding:14px;border-radius:20px;background:rgba(251,247,239,.78);border:1px solid var(--line)}.result-item strong{display:block;margin-bottom:4px}.result-item span{color:var(--muted);font-size:14px}.ai-result{display:none;margin-top:14px;padding:14px;border-radius:20px;background:rgba(0,122,255,.08);border:1px solid rgba(0,122,255,.16);line-height:1.55;max-height:240px;overflow:auto}.ai-result.visible{display:block}.ai-result h4{margin:0 0 8px;font-size:16px}.ai-result ul{margin:0;padding-left:20px;color:var(--muted)}.error{display:none;margin-top:12px;padding:12px;border-radius:16px;background:rgba(255,59,48,.1);border:1px solid rgba(255,59,48,.2);color:#9a1f17}.error.visible{display:block}
+    @media(max-width:940px){.topbar{align-items:flex-start;flex-direction:column}.layout,.rx-panel{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="topbar"><div class="brand"><div class="mark">＋</div><div><h1>ElderCare 医生端</h1><p class="caption">发布医嘱，并查看各端执行反馈</p></div></div></header>
+    <section class="layout">
+      <aside class="panel status-card">
+        <h3>当前同步状态</h3>
+        <div class="metric"><strong id="taskCount">0</strong><span>任务总数</span></div>
+        <div class="metric"><strong id="doneCount">0</strong><span>已完成</span></div>
+        <div class="metric"><strong id="updatedAt">--</strong><span>最近更新</span></div>
+      </aside>
+      <section class="workspace">
+        <article class="panel summary"><div class="label">医嘱工作台</div><h2 id="summaryTitle">输入医嘱后，AI 会生成可执行任务。</h2><p class="caption" id="summaryText">没有同步数据时，其他端会显示等待状态。</p></article>
+        <section class="panel rx-panel">
+          <div>
+            <h3>发布医嘱</h3><p class="caption">输入医生医嘱，系统会转成监护人端任务、家庭屏提醒和设备端单任务。</p>
+            <textarea id="order" placeholder="在这里输入医嘱"></textarea>
+            <div class="actions"><button class="primary" id="sendOrder">生成并同步</button><button class="secondary" id="resetState">清空当前计划</button></div>
+            <div class="error" id="doctorError"></div><div class="ai-result" id="doctorResult"><h4>AI 任务化结果</h4><ul id="doctorTaskList"></ul></div>
+          </div>
+          <div class="result"><h3>执行反馈</h3><div id="feedbackList"><div class="result-item"><strong>暂无反馈</strong><span>设备端完成或延后任务后，这里会显示记录。</span></div></div></div>
+        </section>
+      </section>
+    </section>
+  </main>
+  <script>
+    const API="http://127.0.0.1:8020"; const TEXT_API_URL=`${API}/api/simplify-text-order`;
+    function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+    function en(){return (localStorage.getItem("eldercare_lang")||"zh")==="en";}
+    function t(zh,enText){return en()?enText:zh;}
+    function statusText(status){const map={"待执行":"Pending","需确认":"Needs review","照护事项":"Care task","已完成":"Completed","已延后":"Delayed"};return en()?(map[status]||status):status;}
+    function actionText(action){if(action==="taken")return t("已完成","Completed"); if(action==="delayed")return t("稍后提醒","Remind later"); return action;}
+    function renderState(state){const isEn=en(); const tasks=state.tasks||[]; taskCount.textContent=tasks.length; doneCount.textContent=tasks.filter(t=>t.status==="已完成"||t.status==="Completed").length; updatedAt.textContent=state.updated_at||"--"; summaryTitle.textContent=state.has_data?(isEn?"Current synced plan":"当前同步计划"):(isEn?"Order workspace ready":"医嘱工作台待生成"); summaryText.textContent=state.has_data?(state.summary||`${isEn?"Source":"来源"}: ${state.source||t("未知","Unknown")}. ${isEn?"Items needing review":"需人工确认"} ${state.uncertain_items?.length||0} ${isEn?"item(s)":"项"}。`):(isEn?"Enter a doctor order. AI will generate actionable tasks for all clients.":"输入医嘱后，AI 会生成各端可执行任务。"); feedbackList.innerHTML=(state.events||[]).length?(state.events||[]).slice(0,5).map(e=>`<div class="result-item"><strong>${esc(actionText(e.action))}</strong><span>${esc(e.time)} · ${t("任务","Task")} ${Number(e.task_index)+1}</span></div>`).join(""):`<div class="result-item"><strong>${isEn?"No feedback yet":"暂无反馈"}</strong><span>${isEn?"Device completion or delay records will appear here.":"设备端完成或延后任务后，这里会显示记录。"}</span></div>`;}
+    async function loadState(){const lang=localStorage.getItem("eldercare_lang")||"zh"; const res=await fetch(`${API}/api/state?lang=${encodeURIComponent(lang)}`); const data=await res.json(); if(data.ok)renderState(data.state);}
+    async function generate(){const button=sendOrder; doctorError.classList.remove("visible"); button.textContent=t("生成中...","Generating..."); try{const response=await fetch(TEXT_API_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({text:order.value})}); const payload=await response.json(); if(!response.ok||!payload.ok)throw new Error(payload.error||t("AI 简化失败。","AI simplification failed.")); const tasks=payload.result.tasks||[]; doctorTaskList.innerHTML=tasks.length?tasks.map(taskItem=>`<li><strong>${esc(taskItem.time||t("待定","Pending"))}</strong> ${esc(taskItem.title||"")}<br><span>${esc(taskItem.detail||"")} / ${esc(statusText(taskItem.status||"待执行"))}</span></li>`).join(""):`<li>${esc(payload.result.summary||t("没有生成确定任务。","No confirmed tasks generated."))}</li>`; doctorResult.classList.add("visible"); await loadState();}catch(err){doctorError.textContent=err.message||String(err);doctorError.classList.add("visible");}finally{button.textContent=t("生成并同步","Generate and sync");}}
+    sendOrder.onclick=generate; resetState.onclick=async()=>{await fetch(`${API}/api/reset-state`,{method:"POST"}); order.value=""; doctorResult.classList.remove("visible"); loadState();};
+    loadState(); setInterval(loadState,10000);
+    window.addEventListener("eldercare:language-change", loadState);
+  </script>
+</body>
+</html>

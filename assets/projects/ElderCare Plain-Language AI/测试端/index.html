@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <script src="../shared-controls.js?v=github-pages"></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ElderCare 测试端</title>
+  <style>
+    :root {
+      --ink: #1d1d1f;
+      --muted: #6e6e73;
+      --line: rgba(29,29,31,.1);
+      --sage: #7b8466;
+      --sage-dark: #536044;
+      --blue: #007aff;
+      --paper: rgba(255,255,255,.78);
+      --shadow: 0 24px 70px rgba(67,76,57,.13);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", "Microsoft YaHei", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      background: linear-gradient(180deg, #fffaf2, #eef5fb);
+      display: grid;
+      place-items: center;
+      padding: 28px;
+    }
+    main {
+      width: min(760px, 100%);
+      background: var(--paper);
+      border: 1px solid rgba(255,255,255,.75);
+      border-radius: 30px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(24px);
+      padding: clamp(22px, 4vw, 34px);
+      display: grid;
+      gap: 22px;
+    }
+    h1, h2, p { margin: 0; }
+    h1 { font-size: clamp(28px, 4vw, 42px); letter-spacing: 0; }
+    .caption { color: var(--muted); line-height: 1.55; }
+    .panel {
+      background: rgba(255,255,255,.75);
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      padding: 18px;
+      display: grid;
+      gap: 16px;
+    }
+    .segmented {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      padding: 6px;
+      border-radius: 999px;
+      background: rgba(123,132,102,.12);
+    }
+    button {
+      min-height: 48px;
+      border: 0;
+      border-radius: 999px;
+      padding: 10px 16px;
+      font: inherit;
+      font-weight: 900;
+      cursor: pointer;
+      background: transparent;
+      color: var(--sage-dark);
+    }
+    button.active { background: #fff; color: var(--ink); box-shadow: 0 10px 28px rgba(67,76,57,.12); }
+    .wheel {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+      gap: 14px;
+      align-items: center;
+    }
+    select {
+      width: 100%;
+      min-height: 156px;
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 10px;
+      font: inherit;
+      font-size: 28px;
+      font-weight: 900;
+      text-align: center;
+      background: rgba(255,255,255,.9);
+      color: var(--ink);
+      overflow: auto;
+    }
+    .colon { font-size: 44px; font-weight: 900; color: var(--sage-dark); }
+    .readout {
+      min-height: 86px;
+      border-radius: 22px;
+      background: #fff;
+      border: 1px solid var(--line);
+      display: grid;
+      place-items: center;
+      text-align: center;
+    }
+    .readout strong { display: block; font-size: 44px; line-height: 1; }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; }
+    .primary { background: var(--blue); color: #fff; }
+    .secondary { background: #fff; color: var(--ink); border: 1px solid var(--line); }
+    .note { color: var(--muted); font-size: 14px; min-height: 20px; }
+  </style>
+</head>
+<body>
+  <main>
+    <div>
+      <h1>ElderCare 测试端</h1>
+      <p class="caption">切换真实时间或模拟时间，用来测试设备端不同时间段的待命、开始和过时状态。</p>
+    </div>
+
+    <section class="panel">
+      <h2>时间模式</h2>
+      <div class="segmented">
+        <button id="realBtn" type="button">真实时间</button>
+        <button id="simBtn" type="button">模拟时间</button>
+      </div>
+      <div class="readout">
+        <div><strong id="readout">08:00</strong><p class="caption" id="modeText">当前使用真实时间</p></div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>模拟时间转盘</h2>
+      <div class="wheel">
+        <select id="hourWheel" size="5" aria-label="小时"></select>
+        <div class="colon">:</div>
+        <select id="minuteWheel" size="5" aria-label="分钟"></select>
+      </div>
+      <div class="actions">
+        <button class="primary" id="applyBtn" type="button">应用到设备端</button>
+        <button class="secondary" id="nowBtn" type="button">设为当前时间</button>
+      </div>
+      <div class="note" id="note"></div>
+    </section>
+  </main>
+
+  <script>
+    const API = "http://127.0.0.1:8020";
+    const hourWheel = document.querySelector("#hourWheel");
+    const minuteWheel = document.querySelector("#minuteWheel");
+    const readout = document.querySelector("#readout");
+    const modeText = document.querySelector("#modeText");
+    const note = document.querySelector("#note");
+    let mode = "real";
+
+    function en() {
+      return (localStorage.getItem("eldercare_lang") || "zh") === "en";
+    }
+
+    function t(zh, enText) {
+      return en() ? enText : zh;
+    }
+
+    function option(value) {
+      return `<option value="${value}">${value}</option>`;
+    }
+
+    function fillWheels() {
+      hourWheel.innerHTML = Array.from({ length: 24 }, (_, hour) => option(String(hour).padStart(2, "0"))).join("");
+      minuteWheel.innerHTML = Array.from({ length: 60 }, (_, minute) => option(String(minute).padStart(2, "0"))).join("");
+    }
+
+    function selectedTime() {
+      return `${hourWheel.value}:${minuteWheel.value}`;
+    }
+
+    function setTime(value) {
+      const [hour = "08", minute = "00"] = String(value || "08:00").split(":");
+      hourWheel.value = hour.padStart(2, "0");
+      minuteWheel.value = minute.padStart(2, "0");
+      readout.textContent = selectedTime();
+    }
+
+    function paintMode() {
+      realBtn.classList.toggle("active", mode === "real");
+      simBtn.classList.toggle("active", mode === "simulated");
+      modeText.textContent = mode === "real"
+        ? t("当前使用真实时间", "Using real time")
+        : t("当前使用模拟时间", "Using simulated time");
+    }
+
+    async function saveClock(nextMode = mode) {
+      mode = nextMode;
+      const response = await fetch(`${API}/api/test-clock`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ mode, time: selectedTime() })
+      });
+      const payload = await response.json();
+      if (!response.ok || !payload.ok) throw new Error(payload.error || t("保存失败。", "Save failed."));
+      paintMode();
+      note.textContent = mode === "real"
+        ? t("设备端已切回真实时间。", "Device switched back to real time.")
+        : `${t("设备端已使用模拟时间", "Device is using simulated time")} ${selectedTime()}。`;
+    }
+
+    async function loadState() {
+      const response = await fetch(`${API}/api/state`);
+      const payload = await response.json();
+      const clock = payload.state?.test_clock || { mode: "real", time: "08:00" };
+      mode = clock.mode || "real";
+      setTime(clock.time || "08:00");
+      paintMode();
+    }
+
+    fillWheels();
+    hourWheel.addEventListener("change", () => { readout.textContent = selectedTime(); });
+    minuteWheel.addEventListener("change", () => { readout.textContent = selectedTime(); });
+    realBtn.onclick = () => saveClock("real").catch((error) => { note.textContent = error.message; });
+    simBtn.onclick = () => saveClock("simulated").catch((error) => { note.textContent = error.message; });
+    applyBtn.onclick = () => saveClock("simulated").catch((error) => { note.textContent = error.message; });
+    nowBtn.onclick = () => {
+      const now = new Date();
+      setTime(`${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`);
+    };
+    loadState().catch((error) => { note.textContent = error.message; });
+    window.addEventListener("eldercare:language-change", () => {
+      paintMode();
+    });
+  </script>
+</body>
+</html>
